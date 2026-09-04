@@ -43,11 +43,9 @@ struct HomeView: View {
             }
             Text(vm.isRecording ? String(localized: "Registrazione in corso…") : String(localized: "Tocca per registrare lo schermo"))
                 .font(.subheadline).foregroundStyle(.secondary)
-            HStack(spacing: 12) {
-                ToggleChip(title: String(localized: "Microfono"), systemImage: "mic.fill",
-                           isOn: Binding(get: { vm.broadcast.micEnabled }, set: { vm.setMic($0) }))
-                ToggleChip(title: String(localized: "Camera frontale"), systemImage: "person.crop.circle",
-                           isOn: Binding(get: { vm.camera.enabled }, set: { vm.setCamera($0) }))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { chips }
+                VStack(spacing: 10) { chips }
             }
             .disabled(vm.isRecording)
             if vm.camera.enabled && !CameraPiPController.isSystemWideSupported {
@@ -56,6 +54,13 @@ struct HomeView: View {
             }
         }
         .padding(.horizontal)
+    }
+
+    @ViewBuilder private var chips: some View {
+        ToggleChip(title: String(localized: "Microfono"), systemImage: "mic.fill",
+                   isOn: Binding(get: { vm.broadcast.micEnabled }, set: { vm.setMic($0) }))
+        ToggleChip(title: String(localized: "Camera frontale"), systemImage: "person.crop.circle",
+                   isOn: Binding(get: { vm.camera.enabled }, set: { vm.setCamera($0) }))
     }
 
     private var list: some View {
@@ -88,7 +93,7 @@ struct ToggleChip: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: systemImage).foregroundStyle(isOn ? Color.red : Color.secondary)
-            Text(title).font(.subheadline)
+            Text(title).font(.subheadline).lineLimit(1).fixedSize()
             Toggle("", isOn: $isOn).labelsHidden().tint(.red)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
