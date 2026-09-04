@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import com.enzo.registers.App
 import com.enzo.registers.MainActivity
 import com.enzo.registers.R
+import com.enzo.registers.camera.CameraOverlay
 import com.enzo.registers.library.RecordingStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -87,9 +88,8 @@ class RecordingService : LifecycleService() {
         }
     }
 
-    /** Overlay hook; wired to CameraOverlay by the camera task. */
-    private fun showCameraOverlay() { cameraOverlayShow?.invoke(this) }
-    private fun hideCameraOverlay() { cameraOverlayHide?.invoke() }
+    private fun showCameraOverlay() = CameraOverlay.show(this)
+    private fun hideCameraOverlay() = CameraOverlay.hide()
 
     private fun stopRecording() {
         val rec = recorder ?: return
@@ -171,10 +171,6 @@ class RecordingService : LifecycleService() {
         const val EXTRA_MIC = "mic"
         const val EXTRA_CAMERA = "camera"
         private const val NOTIFICATION_ID = 1
-
-        /** Set by the camera overlay module; keeps the service compilable without it. */
-        @Volatile var cameraOverlayShow: ((LifecycleService) -> Unit)? = null
-        @Volatile var cameraOverlayHide: (() -> Unit)? = null
 
         fun start(context: Context, resultCode: Int, data: Intent, mic: Boolean, camera: Boolean) {
             val intent = Intent(context, RecordingService::class.java)
