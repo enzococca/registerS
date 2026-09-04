@@ -1,0 +1,40 @@
+# AI tooling
+.claude/
+
+# macOS
+.DS_Store
+
+# Xcode / iOS
+ios/*.xcodeproj
+ios/build/
+ios/DerivedData/
+ios/*.xcarchive
+ios/export/
+ios/Packages/
+*.ipa
+*.dSYM.zip
+xcuserdata/
+.swiftpm/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/app/*.iml
+android/captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# Secrets
+.env
+.env.*
+*.p8
+*.p12
+*.pem
+*.key
