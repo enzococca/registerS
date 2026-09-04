@@ -1,8 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RegisterS</string>
-    <string name="notif_channel">Registrazione</string>
+    <string name="record">REC</string>
     <string name="stop">Stop</string>
+    <string name="microphone">Microfono</string>
+    <string name="front_camera">Camera frontale</string>
+    <string name="tap_to_record">Tocca per registrare lo schermo</string>
+    <string name="recording_in_progress">Registrazione in corso… tocca per fermare</string>
+    <string name="empty_list">Nessuna registrazione. Tocca il tasto rosso per iniziare.</string>
+    <string name="delete">Elimina</string>
+    <string name="notif_channel">Registrazione</string>
     <string name="notif_recording">Registrazione schermo in corso</string>
+    <string name="remove">Rimuovi</string>
+    <string name="undo">Annulla</string>
+    <string name="export">Esporta</string>
+    <string name="compress">Comprimi</string>
+    <string name="save_to_gallery">Salva in Galleria</string>
+    <string name="saved">Salvato in Galleria</string>
+    <string name="share">Condividi</string>
+    <string name="quality_original">Originale</string>
+    <string name="quality_medium">Media (720p)</string>
+    <string name="quality_small">Piccola (480p)</string>
+    <string name="quality_original_sub">Risoluzione originale, qualità massima</string>
+    <string name="quality_medium_sub">Max 1280 px, 4 Mbps — consigliata</string>
+    <string name="quality_small_sub">Max 854 px, 1,5 Mbps — file leggero</string>
+    <string name="estimated_size">Dimensione stimata: %1$s</string>
+    <string name="final_duration">Durata finale</string>
+    <string name="exporting">Esportazione in corso…</string>
+    <string name="export_done">Esportazione completata</string>
+    <string name="export_error">Errore durante l\'esportazione</string>
+    <string name="retry">Riprova</string>
+    <string name="close">Chiudi</string>
+    <string name="low_space">Spazio insufficiente: libera almeno 500 MB.</string>
+    <string name="overlay_needed">Per la finestra camera concedi \'Mostra sopra altre app\'.</string>
+    <string name="mic_denied">Permesso microfono negato: la registrazione sarà senza microfono.</string>
+    <string name="camera_denied">Permesso fotocamera negato: nessuna finestra camera.</string>
     <string name="no_frames">Nessun frame registrato</string>
+    <string name="export_tag">export</string>
+    <string name="back">Indietro</string>
+    <string name="play">Riproduci</string>
+    <string name="pause">Pausa</string>
+    <string name="ok">OK</string>
 </resources>

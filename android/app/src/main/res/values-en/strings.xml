@@ -1,7 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notif_channel">Recording</string>
+    <string name="record">REC</string>
     <string name="stop">Stop</string>
+    <string name="microphone">Microphone</string>
+    <string name="front_camera">Front camera</string>
+    <string name="tap_to_record">Tap to record the screen</string>
+    <string name="recording_in_progress">Recording… tap to stop</string>
+    <string name="empty_list">No recordings yet. Tap the red button to start.</string>
+    <string name="delete">Delete</string>
+    <string name="notif_channel">Recording</string>
     <string name="notif_recording">Screen recording in progress</string>
+    <string name="remove">Remove</string>
+    <string name="undo">Undo</string>
+    <string name="export">Export</string>
+    <string name="compress">Compress</string>
+    <string name="save_to_gallery">Save to Gallery</string>
+    <string name="saved">Saved to Gallery</string>
+    <string name="share">Share</string>
+    <string name="quality_original">Original</string>
+    <string name="quality_medium">Medium (720p)</string>
+    <string name="quality_small">Small (480p)</string>
+    <string name="quality_original_sub">Original resolution, best quality</string>
+    <string name="quality_medium_sub">Max 1280 px, 4 Mbps — recommended</string>
+    <string name="quality_small_sub">Max 854 px, 1.5 Mbps — light file</string>
+    <string name="estimated_size">Estimated size: %1$s</string>
+    <string name="final_duration">Final duration</string>
+    <string name="exporting">Exporting…</string>
+    <string name="export_done">Export complete</string>
+    <string name="export_error">Export failed</string>
+    <string name="retry">Retry</string>
+    <string name="close">Close</string>
+    <string name="low_space">Not enough space: free at least 500 MB.</string>
+    <string name="overlay_needed">Allow \'Display over other apps\' for the camera window.</string>
+    <string name="mic_denied">Microphone permission denied: recording without microphone.</string>
+    <string name="camera_denied">Camera permission denied: no camera window.</string>
     <string name="no_frames">No frames were recorded</string>
+    <string name="export_tag">export</string>
+    <string name="back">Back</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="ok">OK</string>
 </resources>
