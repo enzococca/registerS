@@ -1,0 +1,16 @@
+# RegisterS — manual device checklist (iOS)
+
+Run on iPhone and iPad after each TestFlight build.
+
+1. Portrait: REC → Avvia trasmissione → use another app 20 s → stop from the red status indicator. File appears in the list with correct duration.
+2. Landscape: rotate before REC; the recording is landscape.
+3. Rotate mid-recording: content stays upright, letterboxed into the initial canvas.
+4. Microfono ON: speak while recording; export and check the voice is present and in sync (offset from `<name>.json`).
+5. Camera frontale ON (iPad): leave the app → floating window stays on screen and appears in the recording.
+6. Camera frontale ON (iPhone without entitlement): note is shown; window freezes when backgrounded (expected).
+7. Stop from the app: return to RegisterS → STOP button → "Video salvato in RegisterS" → file listed.
+8. Editor: open a recording, mark "Inizio qui"/"Fine qui", Rimuovi twice, playback skips both ranges, Annulla restores.
+9. Export each quality (Originale / Media / Piccola): durations match "Durata finale"; sizes decrease.
+10. Salva in Foto → video in Photos; Condividi → share sheet works.
+11. Comprimi from the list context menu on an untouched recording.
+12. Low storage (< 500 MB): REC shows the alert.
