@@ -6,10 +6,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.enzo.registers.library.RecordingFile
 import com.enzo.registers.ui.EditorScreen
@@ -41,7 +47,14 @@ class MainActivity : ComponentActivity() {
                         }
                         is Screen.Editor -> {
                             BackHandler { editorPath = null }
-                            EditorScreen(file = screen.file, onBack = { editorPath = null })
+                            // Own store so the editor's ViewModel (and its player) dies with the screen.
+                            val owner = remember(screen.file.file.path) {
+                                object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() }
+                            }
+                            DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
+                            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                                EditorScreen(file = screen.file, onBack = { editorPath = null })
+                            }
                         }
                     }
                 }
