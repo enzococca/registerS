@@ -54,7 +54,7 @@ android/scripts/build_release.sh
 
 **Files:** all build files above, `App.kt`, `MainActivity.kt`, `ui/theme/Theme.kt`, `res/values/strings.xml` (app_name only), placeholder launcher icon, `src/test/.../SmokeTest.kt`.
 
-- [ ] **Step 1: `gradle/libs.versions.toml`**
+- [x] **Step 1: `gradle/libs.versions.toml`**
 
 ```toml
 [versions]
@@ -95,7 +95,7 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ```
 
-- [ ] **Step 2: `settings.gradle.kts`, root `build.gradle.kts`, `gradle.properties`**
+- [x] **Step 2: `settings.gradle.kts`, root `build.gradle.kts`, `gradle.properties`**
 
 ```kotlin
 // settings.gradle.kts
@@ -114,7 +114,7 @@ plugins {
 ```
 `gradle.properties`: `org.gradle.jvmargs=-Xmx3g`, `android.useAndroidX=true`, `kotlin.code.style=official`, `android.nonTransitiveRClass=true`.
 
-- [ ] **Step 3: `app/build.gradle.kts`**
+- [x] **Step 3: `app/build.gradle.kts`**
 
 ```kotlin
 import java.util.Properties
@@ -155,7 +155,7 @@ dependencies {
 }
 ```
 
-- [ ] **Step 4: Manifest** (full, so later tasks only add nothing):
+- [x] **Step 4: Manifest** (full, so later tasks only add nothing):
 
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -181,9 +181,9 @@ dependencies {
 ```
 `res/xml/file_paths.xml`: `<paths><external-files-path name="movies" path="Movies/"/></paths>`.
 
-- [ ] **Step 5: `App.kt`** creates channel `"recording"` (IMPORTANCE_LOW, name from `@string/notif_channel`). `MainActivity.kt`: `setContent { RegisterSTheme { Text("RegisterS") } }`. `Theme.kt`: Material3 dynamic-less scheme with `primary = Color(0xFFE53935)`. `SmokeTest.kt`: `assertEquals(4, 2 + 2)`.
-- [ ] **Step 6: Wrapper + build**: `cd android && gradle wrapper --gradle-version 8.14 -q`, write `local.properties`, then `./gradlew -q assembleDebug testDebugUnitTest`. Expected: BUILD SUCCESSFUL; `app/build/outputs/apk/debug/app-debug.apk` exists. If a dependency version does not resolve, bump to the nearest available one printed by Gradle and note it in the commit message.
-- [ ] **Step 7: Commit** `git add android && git commit -m "Android: Gradle scaffold with Compose, Media3 and CameraX"`
+- [x] **Step 5: `App.kt`** creates channel `"recording"` (IMPORTANCE_LOW, name from `@string/notif_channel`). `MainActivity.kt`: `setContent { RegisterSTheme { Text("RegisterS") } }`. `Theme.kt`: Material3 dynamic-less scheme with `primary = Color(0xFFE53935)`. `SmokeTest.kt`: `assertEquals(4, 2 + 2)`.
+- [x] **Step 6: Wrapper + build**: `cd android && gradle wrapper --gradle-version 8.14 -q`, write `local.properties`, then `./gradlew -q assembleDebug testDebugUnitTest`. Expected: BUILD SUCCESSFUL; `app/build/outputs/apk/debug/app-debug.apk` exists. If a dependency version does not resolve, bump to the nearest available one printed by Gradle and note it in the commit message.
+- [x] **Step 7: Commit** (done; notes: wrapper needed a minimal settings file first under Gradle 9.1; `kotlinOptions` replaced by `kotlin { compilerOptions { jvmTarget } }` DSL; adaptive icon created here as the placeholder; `platforms;android-35` installed via sdkmanager) `git add android && git commit -m "Android: Gradle scaffold with Compose, Media3 and CameraX"`
 
 ---
 
@@ -195,7 +195,7 @@ dependencies {
 - `data class TimeRange(val start: Double, val end: Double) { val duration get() = end - start }`
 - `class EditModel(val duration: Double) { val removed: List<TimeRange>; fun remove(r: TimeRange); fun undo(); val mergedRemoved: List<TimeRange>; val kept: List<TimeRange>; val keptDuration: Double; fun isRemoved(t: Double): Boolean; fun nextKeptStart(after: Double): Double?; companion MIN_SEGMENT = 0.1 }` — immutable-style: `remove`/`undo` return a new `EditModel` (so Compose state updates), i.e. `fun remove(r): EditModel`, `fun undo(): EditModel`.
 
-- [ ] **Step 1: Tests**
+- [x] **Step 1: Tests**
 
 ```kotlin
 package com.enzo.registers.edit
@@ -226,7 +226,7 @@ class EditModelTest {
 }
 ```
 
-- [ ] **Step 2: Run `./gradlew -q testDebugUnitTest` → compile failure.** - [ ] **Step 3: Implement**
+- [x] **Step 2: Run `./gradlew -q testDebugUnitTest` → compile failure.** - [x] **Step 3: Implement**
 
 ```kotlin
 package com.enzo.registers.edit
@@ -263,7 +263,7 @@ class EditModel(duration: Double, val removed: List<TimeRange> = emptyList()) {
 }
 ```
 
-- [ ] **Step 4: Tests pass.** - [ ] **Step 5: Commit** `git add android && git commit -m "Android: EditModel with merge/complement logic and tests"`
+- [x] **Step 4: Tests pass.** - [x] **Step 5: Commit** `git add android && git commit -m "Android: EditModel with merge/complement logic and tests"` (done; also added a `canUndo` property for the editor)
 
 ---
 
@@ -273,7 +273,7 @@ class EditModel(duration: Double, val removed: List<TimeRange> = emptyList()) {
 
 **Interfaces:** `enum class ExportPreset(val maxLongEdge: Int?, val videoBitrate: Int?) { ORIGINAL(null, null), MEDIUM(1280, 4_000_000), SMALL(854, 1_500_000); fun outputSize(w: Int, h: Int): Pair<Int, Int>; fun bitrate(sourceBitrate: Int?): Int }` — same rules as iOS: never upscale, even dims, aspect kept (rounded), ORIGINAL bitrate = max(source ?: 0, 8_000_000).
 
-- [ ] **Step 1: Tests**
+- [x] **Step 1: Tests**
 
 ```kotlin
 package com.enzo.registers.export
@@ -292,7 +292,7 @@ class ExportPresetTest {
 }
 ```
 
-- [ ] **Step 2: fails.** - [ ] **Step 3: Implement**
+- [x] **Step 2: fails.** - [x] **Step 3: Implement**
 
 ```kotlin
 package com.enzo.registers.export
@@ -311,7 +311,7 @@ enum class ExportPreset(val maxLongEdge: Int?, val videoBitrate: Int?) {
 }
 ```
 
-- [ ] **Step 4: pass.** - [ ] **Step 5: Commit** `git add android && git commit -m "Android: export presets"`
+- [x] **Step 4: pass.** - [x] **Step 5: Commit** `git add android && git commit -m "Android: export presets"`
 
 ---
 
@@ -321,7 +321,7 @@ enum class ExportPreset(val maxLongEdge: Int?, val videoBitrate: Int?) {
 
 **Interfaces:** `object AudioMixer { fun mix(a: ShortArray, b: ShortArray, out: ShortArray, n: Int) }` — `out[i] = clamp(a[i] + b[i])` for `i < n`; missing samples beyond an input's length count as 0.
 
-- [ ] **Step 1: Tests**
+- [x] **Step 1: Tests**
 
 ```kotlin
 package com.enzo.registers.recording
@@ -337,7 +337,7 @@ class AudioMixerTest {
 }
 ```
 
-- [ ] **Step 2: fails.** - [ ] **Step 3: Implement**
+- [x] **Step 2: fails.** - [x] **Step 3: Implement**
 
 ```kotlin
 package com.enzo.registers.recording
@@ -351,7 +351,7 @@ object AudioMixer {
 }
 ```
 
-- [ ] **Step 4: pass.** - [ ] **Step 5: Commit** `git add android && git commit -m "Android: PCM mixer"`
+- [x] **Step 4: pass.** - [x] **Step 5: Commit** `git add android && git commit -m "Android: PCM mixer"`
 
 ---
 
@@ -364,7 +364,7 @@ object AudioMixer {
 - `data class RecordingFile(val file: java.io.File) { val name; val base; val isExport; val createdAt: Long = file.lastModified() }`
 - `class RecordingStore(context) { fun dir(): File = context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)!!; fun list(): List<RecordingFile> (mp4 only, newest first; deletes stray `.tmp` older than 1 h); fun delete(f); suspend fun info(f): RecordingInfo(durationMs: Long, sizeBytes: Long, thumbnail: Bitmap?) via MediaMetadataRetriever, cached }`
 
-- [ ] **Step 1: Tests**
+- [x] **Step 1: Tests**
 
 ```kotlin
 package com.enzo.registers.library
@@ -385,8 +385,8 @@ class RecordingFileTest {
 }
 ```
 
-- [ ] **Step 2: fails.** - [ ] **Step 3: Implement** (`SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US)`; store as described; `info` on `Dispatchers.IO`, thumbnail via `retriever.getFrameAtTime(500_000)` scaled to 256 px).
-- [ ] **Step 4: pass; assembleDebug ok.** - [ ] **Step 5: Commit** `git add android && git commit -m "Android: recording file naming and store"`
+- [x] **Step 2: fails.** - [x] **Step 3: Implement** (`SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US)`; store as described; `info` on `Dispatchers.IO`, thumbnail via `retriever.getFrameAtTime(500_000)` scaled to 256 px).
+- [x] **Step 4: pass; assembleDebug ok.** - [x] **Step 5: Commit** `git add android && git commit -m "Android: recording file naming and store"` (done; added explicit `kotlinx-coroutines-android` 1.10.2 dependency; `dir()` falls back to internal storage instead of `!!`; added `newTempFile()` and `RecordingNames.baseOf()` helpers)
 
 ---
 
@@ -404,7 +404,7 @@ class RecordingFileTest {
 - `stop()`: signal end of stream on the surface encoder, drain, stop/release encoders, muxer, virtual display, projection; rename `.tmp` → `.mp4`; return the file. If the muxer never started (no frames), delete the file and throw `IllegalStateException("Nessun frame registrato")`.
 - Register `projection.registerCallback(onStop → stop())` so the system "stop sharing" chip ends the recording cleanly.
 
-- [ ] **Step 1: Implement both classes** following the interface exactly (≈250 lines). Key skeleton for the video drain loop:
+- [x] **Step 1: Implement both classes** following the interface exactly (≈250 lines). Key skeleton for the video drain loop:
 
 ```kotlin
 private fun drainVideo(endOfStream: Boolean) {
@@ -428,7 +428,7 @@ private fun drainVideo(endOfStream: Boolean) {
 ```
 `maybeStartMuxer()` starts the muxer when `videoTrack >= 0 && (!hasAudio || audioTrack >= 0)`. Audio samples encoded before the muxer starts are dropped.
 
-- [ ] **Step 2: assembleDebug ok.** - [ ] **Step 3: Commit** `git add android && git commit -m "Android: MediaProjection screen recorder with mixed audio"`
+- [x] **Step 2: assembleDebug ok.** - [x] **Step 3: Commit** `git add android && git commit -m "Android: MediaProjection screen recorder with mixed audio"` (done; extras: projection callback registered before createVirtualDisplay (API 34 rule) and forwarded to an `onProjectionStopped` lambda the service supplies; encoder size falls back 1920→1280→854→640 via `findEncoderForFormat`; `KEY_REPEAT_PREVIOUS_FRAME_AFTER`=250 ms so static screens still get frames; bounded EOS drains; muxer starts video-only if no audio track appears within 3 s; sources that fail to init are silence; typed `NoFramesRecordedException`)
 
 ---
 
@@ -443,7 +443,7 @@ private fun drainVideo(endOfStream: Boolean) {
 - Notification: channel `"recording"`, small icon `ic_notification` (vector, white circle), title `@string/notif_recording`, action `@string/stop` → `PendingIntent` to the service with `ACTION_STOP`; content intent opens `MainActivity`.
 - `ACTION_STOP` / projection stopped / `onDestroy`: `recorder.stop()` → emit `finished(file)`, hide overlay, `stopForeground(STOP_FOREGROUND_REMOVE)`, `stopSelf()`; on exception set `lastError` (message shown by Home).
 
-- [ ] **Step 1: Implement.** - [ ] **Step 2: assembleDebug ok.** - [ ] **Step 3: Commit** `git add android && git commit -m "Android: foreground recording service with stop notification"`
+- [x] **Step 1: Implement.** - [x] **Step 2: assembleDebug ok.** - [x] **Step 3: Commit** `git add android && git commit -m "Android: foreground recording service with stop notification"` (done; service already extends `LifecycleService`; `recorder.stop()` runs on Dispatchers.IO so the main thread is never blocked; FGS microphone/camera types are only added when the runtime permission is actually granted (API 34 throws otherwise); `ic_notification` + `stop`/`notif_recording`/`no_frames` strings added here)
 
 ---
 
@@ -458,7 +458,7 @@ private fun drainVideo(endOfStream: Boolean) {
 - Drag: `setOnTouchListener` tracking `ACTION_DOWN`/`MOVE` deltas → `params.x/y` + `updateViewLayout`.
 - `hide()`: `cameraProvider.unbindAll()`, `removeView`.
 
-- [ ] **Step 1: Implement; make `RecordingService` extend `LifecycleService` (Task 7) if not already.** - [ ] **Step 2: assembleDebug ok.** - [ ] **Step 3: Commit** `git add android && git commit -m "Android: draggable front camera overlay"`
+- [x] **Step 1: Implement; make `RecordingService` extend `LifecycleService` (Task 7) if not already.** - [x] **Step 2: assembleDebug ok.** - [x] **Step 3: Commit** `git add android && git commit -m "Android: draggable front camera overlay"`
 
 ---
 
@@ -477,10 +477,10 @@ private fun drainVideo(endOfStream: Boolean) {
   - Collect `RecordingState.finished` → `vm.reload()`; `RecordingState.lastError` → `Snackbar`. Free space check (`StatFs` < 500 MB → dialog `@string/low_space`).
 - `MainActivity`: `var screen by remember { mutableStateOf<Screen>(Screen.Home) }` where `sealed interface Screen { object Home; data class Editor(val file: RecordingFile) }`; `BackHandler` from Editor → Home.
 
-- [ ] **Step 1: strings.xml (it)** — keys: app_name, record, stop, microphone, front_camera, tap_to_record, recording_in_progress, empty_list ("Nessuna registrazione. Tocca il tasto rosso per iniziare."), delete, notif_channel, notif_recording ("Registrazione schermo in corso"), remove ("Rimuovi"), undo ("Annulla"), export ("Esporta"), compress ("Comprimi"), save_to_gallery ("Salva in Galleria"), saved ("Salvato in Galleria"), share ("Condividi"), quality_original ("Originale"), quality_medium ("Media (720p)"), quality_small ("Piccola (480p)"), quality_original_sub, quality_medium_sub, quality_small_sub, final_duration ("Durata finale"), exporting ("Esportazione in corso…"), export_error, retry, low_space ("Spazio insufficiente: libera almeno 500 MB."), overlay_needed ("Per la finestra camera concedi 'Mostra sopra altre app'."), mic_denied, camera_denied, no_frames. `values-en` with English equivalents.
-- [ ] **Step 2: Implement the screen, view model, button, row, nav.**
-- [ ] **Step 3: Install on the emulator or a connected device (`./gradlew installDebug`), record 10 s with mic, check the notification stop, verify the file appears.**
-- [ ] **Step 4: Commit** `git add android && git commit -m "Android: home screen with record flow, toggles and list"`
+- [x] **Step 1: strings.xml (it)** — keys: app_name, record, stop, microphone, front_camera, tap_to_record, recording_in_progress, empty_list ("Nessuna registrazione. Tocca il tasto rosso per iniziare."), delete, notif_channel, notif_recording ("Registrazione schermo in corso"), remove ("Rimuovi"), undo ("Annulla"), export ("Esporta"), compress ("Comprimi"), save_to_gallery ("Salva in Galleria"), saved ("Salvato in Galleria"), share ("Condividi"), quality_original ("Originale"), quality_medium ("Media (720p)"), quality_small ("Piccola (480p)"), quality_original_sub, quality_medium_sub, quality_small_sub, final_duration ("Durata finale"), exporting ("Esportazione in corso…"), export_error, retry, low_space ("Spazio insufficiente: libera almeno 500 MB."), overlay_needed ("Per la finestra camera concedi 'Mostra sopra altre app'."), mic_denied, camera_denied, no_frames. `values-en` with English equivalents.
+- [x] **Step 2: Implement the screen, view model, button, row, nav.**
+- [x] **Step 3: Install on the emulator or a connected device (`./gradlew installDebug`), record 10 s with mic, check the notification stop, verify the file appears.**
+- [x] **Step 4: Commit** `git add android && git commit -m "Android: home screen with record flow, toggles and list"` (done; verified on the Pixel_7 emulator (API 34, `-gpu swiftshader_indirect` — the default host GPU mode crashes QEMU when the VirtualDisplay is created): 85 s recording, stop via notification action, file listed with thumbnail/duration/size; ffprobe: H.264 864x1920 + AAC 44.1 kHz stereo. Decisions: RECORD_AUDIO is also requested at REC time when not yet granted because internal-audio capture needs it (denied → silent recording); toggles are disabled while recording; no top bar (spec: "nothing else"); Home reloads on ON_RESUME and on `RecordingState.finished`)
 
 ---
 
@@ -496,7 +496,7 @@ private fun drainVideo(endOfStream: Boolean) {
 - `Timeline(model, selection, position, thumbnails, onSeek, onSelectionChange)` — `Canvas` 72 dp: thumbnails drawn side by side (`drawImage` scaled), removed ranges gray 60 % with diagonal hatch, selection red-outlined with two 14 dp handles, playhead 2 dp white; `pointerInput` drag: if the press is within 24 dp of a handle → move that handle (min width 0.2 s, clamped) else scrub.
 - Screen layout: `PlayerView` (`AndroidView`, `useController = false`) `Modifier.aspectRatio(w/h)`; row: play/pause icon button, `mm:ss / mm:ss`, spacer, `Durata finale mm:ss`; `Timeline`; row: `Button(Rimuovi, Icons.Default.ContentCut)`, `OutlinedButton(Annulla)` enabled = canUndo, spacer, `Button(Esporta)` → `ExportSheet(file, kept)`. TopAppBar with back arrow and file date.
 
-- [ ] **Step 1: Implement.** - [ ] **Step 2: Install; open a recording, remove two ranges, verify skipping and undo.** - [ ] **Step 3: Commit** `git add android && git commit -m "Android: editor with timeline, multi-range removal and skipping playback"`
+- [x] **Step 1: Implement.** - [x] **Step 2: Install; open a recording, remove two ranges, verify skipping and undo.** - [x] **Step 3: Commit** `git add android && git commit -m "Android: editor with timeline, multi-range removal and skipping playback"` (done; verified on the emulator: two ranges removed, undo, playback skips both ranges, scrub-while-playing skips. Deviations: the player fills the remaining height (`weight(1f)`, RESIZE_MODE_FIT) instead of `aspectRatio` so the timeline always stays on screen for portrait videos; handle-vs-scrub is decided from the press position via `awaitEachGesture` (detectDragGestures reports the post-slop position, which missed the 24 dp grab); `Modifier.systemGestureExclusion()` on the timeline so the t=0 handle is draggable with gesture navigation; the EditorViewModel is scoped to the editor visit with a per-screen `ViewModelStoreOwner` so the player is released on back)
 
 ---
 
@@ -510,7 +510,7 @@ private fun drainVideo(endOfStream: Boolean) {
 - Share: `Intent.ACTION_SEND` with `FileProvider.getUriForFile(ctx, "com.enzo.registers.files", file)`, `video/mp4`, `FLAG_GRANT_READ_URI_PERMISSION`.
 - `ExportSheet(file, kept, onDismiss)` — `ModalBottomSheet`: three `RadioButton` rows (title + subtitle), estimated size line, `Button(Esporta)`; then `LinearProgressIndicator` + `Esportazione in corso…`; on success buttons `Salva in Galleria` (→ snackbar `Salvato in Galleria`) and `Condividi`; on failure `Errore` text + `Riprova`.
 
-- [ ] **Step 1: Implement.** - [ ] **Step 2: Install; export each preset; check sizes with `adb shell ls -l /sdcard/Android/data/com.enzo.registers/files/Movies`; save to gallery; share to another app.** - [ ] **Step 3: Commit** `git add android && git commit -m "Android: Transformer exporter with presets, gallery save and share"`
+- [x] **Step 1: Implement.** - [x] **Step 2: Install; export each preset; check sizes with `adb shell ls -l /sdcard/Android/data/com.enzo.registers/files/Movies`; save to gallery; share to another app.** - [x] **Step 3: Commit** `git add android && git commit -m "Android: Transformer exporter with presets, gallery save and share"` (done; verified on the emulator: Medium from the editor with one removed range (68.4 s, 576x1280, 5.8 MB), Original and Small via long-press "Comprimi" (10.3 MB / 5.0 MB), MediaStore row in Movies/RegisterS, share chooser. Deviations: `export()` returns `Flow<ExportState>` (Progress/Done/Failed) instead of a callback + `Result`; source size/bitrate/rotation read inside the exporter; the flow runs on Dispatchers.Main because Transformer must be created and polled on a Looper thread; zero-length kept ranges fall back to the whole file; success is announced through `RecordingState.finished` so the Home list refreshes; "Salvato in Galleria" is a Toast)
 
 ---
 
@@ -518,7 +518,7 @@ private fun drainVideo(endOfStream: Boolean) {
 
 **Files:** `res/mipmap-anydpi-v26/ic_launcher.xml` (+ `ic_launcher_round.xml`), `res/drawable/ic_launcher_foreground.xml` (vector: white ring + red circle), `res/values/ic_launcher_background.xml` (`#1C1C1E`), `res/drawable/ic_notification.xml`, `android/scripts/build_release.sh`, `docs/testing.md` (add Android checklist).
 
-- [ ] **Step 1: `build_release.sh`**
+- [x] **Step 1: `build_release.sh`**
 
 ```bash
 #!/bin/bash
@@ -542,5 +542,5 @@ if "$HOME/Library/Android/sdk/platform-tools/adb" get-state >/dev/null 2>&1; the
 fi
 ```
 
-- [ ] **Step 2: Run it; verify `app-release.apk` exists and is signed (`apksigner verify --print-certs`).**
-- [ ] **Step 3: Commit** `git add android docs && git commit -m "Android: launcher icon, release signing and build script"`
+- [x] **Step 2: Run it; verify `app-release.apk` exists and is signed (`apksigner verify --print-certs`).**
+- [x] **Step 3: Commit** `git add android docs && git commit -m "Android: launcher icon, release signing and build script"` (done; the adaptive icon and `ic_notification` were created in Tasks 1/7; the checklist lives in `docs/testing-android.md` (per the worker instructions) instead of `docs/testing.md`; `build_release.sh` also regenerates the keystore if `keystore.properties` is missing, uses `$JAVA_HOME/bin/keytool` and honours `ANDROID_HOME`; release APK 5.0 MB, `apksigner verify --print-certs` → CN=RegisterS)

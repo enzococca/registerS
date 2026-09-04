@@ -1,6 +1,6 @@
 # RegisterS iOS Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Ship the iOS/iPadOS RegisterS app (system-wide screen recording via a ReplayKit broadcast extension, optional mic and floating front camera, multi-range trim editor, compressed export) to TestFlight.
 
@@ -71,7 +71,7 @@ ios/scripts/check_asc_app.sh
 **Interfaces:**
 - Produces: `enum AppGroup { static let id: String; static var containerURL: URL; static var defaults: UserDefaults; enum Key { static let micEnabled, isRecording, stopRequested, currentFile: String }; enum Notification { static let recordingStarted, recordingStopped, stopRequested: String } }`
 
-- [ ] **Step 1: Write `ios/project.yml`**
+- [x] **Step 1: Write `ios/project.yml`**
 
 ```yaml
 name: RegisterS
@@ -171,7 +171,7 @@ schemes:
       config: Release
 ```
 
-- [ ] **Step 2: Write `ios/Shared/AppGroup.swift`**
+- [x] **Step 2: Write `ios/Shared/AppGroup.swift`**
 
 ```swift
 import Foundation
@@ -216,7 +216,7 @@ enum AppGroup {
 }
 ```
 
-- [ ] **Step 3: Write minimal app + stub extension + smoke test**
+- [x] **Step 3: Write minimal app + stub extension + smoke test**
 
 `ios/RegisterS/App/RegisterSApp.swift`:
 ```swift
@@ -253,12 +253,12 @@ final class SmokeTests: XCTestCase {
 
 Empty asset catalog `Contents.json`: `{"info":{"author":"xcode","version":1}}`. Empty string catalog `Localizable.xcstrings`: `{"sourceLanguage":"it","strings":{},"version":"1.0"}`.
 
-- [ ] **Step 4: Generate and build for simulator; run the smoke test**
+- [x] **Step 4: Generate and build for simulator; run the smoke test**
 
 Run: `cd ios && xcodegen generate -q && xcodebuild -project RegisterS.xcodeproj -scheme RegisterS -destination 'platform=iOS Simulator,name=iPad (A16) Simulator' -quiet test`
 Expected: BUILD SUCCEEDED, 1 test passed.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add ios && git commit -m "iOS: project scaffold with app, broadcast extension and tests"
@@ -275,7 +275,7 @@ git add ios && git commit -m "iOS: project scaffold with app, broadcast extensio
 - Produces: `struct TimeRange: Equatable { var start: Double; var end: Double }`, `struct EditModel { var duration: Double; private(set) var removed: [TimeRange]; mutating func remove(_ r: TimeRange); mutating func undo(); var mergedRemoved: [TimeRange]; var kept: [TimeRange]; var keptDuration: Double; func isRemoved(_ t: Double) -> Bool; func nextKeptStart(after t: Double) -> Double? }`
 - `minSegment = 0.1` s.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```swift
 import XCTest
@@ -336,9 +336,9 @@ final class EditModelTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run tests to verify they fail** (compile error: EditModel undefined).
+- [x] **Step 2: Run tests to verify they fail** (compile error: EditModel undefined).
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 ```swift
 import Foundation
@@ -396,8 +396,8 @@ struct EditModel: Equatable {
 }
 ```
 
-- [ ] **Step 4: Run tests → all pass.**
-- [ ] **Step 5: Commit** `git add ios && git commit -m "iOS: EditModel with merge/complement logic and tests"`
+- [x] **Step 4: Run tests → all pass.**
+- [x] **Step 5: Commit** `git add ios && git commit -m "iOS: EditModel with merge/complement logic and tests"`
 
 ---
 
@@ -410,7 +410,7 @@ struct EditModel: Equatable {
 - Produces: `enum ExportPreset: String, CaseIterable, Identifiable { case original, medium, small; var title: String; var maxLongEdge: Int?; var videoBitrate: Int?; func outputSize(for source: CGSize) -> CGSize; func bitrate(for source: CGSize, sourceBitrate: Int?) -> Int }`
 - Rules: original → size unchanged, bitrate = max(sourceBitrate ?? 0, 8_000_000); medium → long edge ≤ 1280, 4 Mbps; small → long edge ≤ 854, 1.5 Mbps; never upscale; output dimensions even; aspect preserved (rounded).
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```swift
 import XCTest
@@ -440,8 +440,8 @@ final class ExportPresetTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run → fails.**
-- [ ] **Step 3: Implement**
+- [x] **Step 2: Run → fails.**
+- [x] **Step 3: Implement**
 
 ```swift
 import Foundation
@@ -488,8 +488,8 @@ enum ExportPreset: String, CaseIterable, Identifiable {
 }
 ```
 
-- [ ] **Step 4: Run → pass.**
-- [ ] **Step 5: Commit** `git commit -am "iOS: export presets"` (after `git add ios`).
+- [x] **Step 4: Run → pass.**
+- [x] **Step 5: Commit** `git commit -am "iOS: export presets"` (after `git add ios`).
 
 ---
 
@@ -506,7 +506,7 @@ enum ExportPreset: String, CaseIterable, Identifiable {
   - `fitTransform` = uniform scale to fit + centering translation (letterbox).
   - `needsRender` false only when orientation is `.up` and buffer == canvas.
 
-- [ ] **Step 1: Failing tests**
+- [x] **Step 1: Failing tests**
 
 ```swift
 import XCTest
@@ -543,8 +543,8 @@ final class OrientationMathTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run → fails.**
-- [ ] **Step 3: Implement**
+- [x] **Step 2: Run → fails.**
+- [x] **Step 3: Implement**
 
 ```swift
 import Foundation
@@ -576,7 +576,7 @@ enum OrientationMath {
 }
 ```
 
-- [ ] **Step 4: Run → pass.** - [ ] **Step 5: Commit** `git add ios && git commit -m "iOS: orientation math for locked canvas"`
+- [x] **Step 4: Run → pass.** - [x] **Step 5: Commit** `git add ios && git commit -m "iOS: orientation math for locked canvas"`
 
 ---
 
@@ -592,7 +592,7 @@ enum OrientationMath {
   - `@MainActor final class RecordingStore: ObservableObject { @Published var recordings: [RecordingFile]; func reload(); func delete(_ f: RecordingFile); func info(for f: RecordingFile) async -> RecordingInfo /* duration, fileSize, thumbnail UIImage? */; func hasMic(_ f: RecordingFile) -> Bool }`
   - `struct RecordingInfo { var duration: Double; var fileSize: Int64; var thumbnail: UIImage? }`
 
-- [ ] **Step 1: Failing tests (naming only, pure)**
+- [x] **Step 1: Failing tests (naming only, pure)**
 
 ```swift
 import XCTest
@@ -619,8 +619,8 @@ final class RecordingFileTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run → fails.**
-- [ ] **Step 3: Implement `RecordingFile.swift`**
+- [x] **Step 2: Run → fails.**
+- [x] **Step 3: Implement `RecordingFile.swift`**
 
 ```swift
 import Foundation
@@ -660,7 +660,7 @@ struct RecordingSidecar: Codable {
 }
 ```
 
-- [ ] **Step 4: Implement `RecordingStore.swift`**
+- [x] **Step 4: Implement `RecordingStore.swift`**
 
 ```swift
 import Foundation
@@ -707,7 +707,7 @@ final class RecordingStore: ObservableObject {
 }
 ```
 
-- [ ] **Step 5: Run tests → pass; simulator build passes.** - [ ] **Step 6: Commit** `git add ios && git commit -m "iOS: recording file naming, sidecar and store"`
+- [x] **Step 5: Run tests → pass; simulator build passes.** - [x] **Step 6: Commit** `git add ios && git commit -m "iOS: recording file naming, sidecar and store"`
 
 ---
 
@@ -723,7 +723,7 @@ final class RecordingStore: ObservableObject {
 - Behaviour: canvas locked on first video frame (`OrientationMath.canvasSize(upright:maxLongEdge: 1920)`); frames needing rotation/scaling rendered with `CIContext` into a `CVPixelBufferPool` buffer (black background, `fitTransform`); H.264 High, bitrate 8 Mbps (6 Mbps when long edge < 1400), keyframe every 2 s, `movieFragmentInterval = 2 s`; app audio → AAC 128 kbps input. Session starts at first video PTS; audio before that is dropped.
 - Extension lifecycle: `broadcastStarted` → create file `RecordingFile.videoURL(base:)`, set shared defaults `isRecording=true`, `currentFile=base`, `screenStart=Date().timeIntervalSince1970` (key `"screenStart"`), post `recordingStarted`; register Darwin observer for `stopRequested` → finish + `finishBroadcastWithError` (domain "RegisterS", code 0, description "Video salvato in RegisterS"); `broadcastFinished` → finish writer synchronously (semaphore, 5 s timeout), set `isRecording=false`, post `recordingStopped`.
 
-- [ ] **Step 1: Implement `ScreenWriter.swift`**
+- [x] **Step 1: Implement `ScreenWriter.swift`**
 
 ```swift
 import AVFoundation
@@ -831,7 +831,7 @@ final class ScreenWriter {
 }
 ```
 
-- [ ] **Step 2: Implement `SampleHandler.swift`**
+- [x] **Step 2: Implement `SampleHandler.swift`**
 
 ```swift
 import ReplayKit
@@ -884,8 +884,8 @@ class SampleHandler: RPBroadcastSampleHandler {
 
 Note: `screenStart` is written at `broadcastStarted`; the first frame arrives ~0.1–0.3 s later, which is within voice-over tolerance. If `RPVideoSampleOrientationKey` is missing, ReplayKit delivers already-upright frames and the direct path is used.
 
-- [ ] **Step 3: Build for simulator (compiles both targets).** Run the global build command. Expected: BUILD SUCCEEDED.
-- [ ] **Step 4: Commit** `git add ios && git commit -m "iOS: broadcast extension writes screen + app audio with locked orientation"`
+- [x] **Step 3: Build for simulator (compiles both targets).** Run the global build command. Expected: BUILD SUCCEEDED.
+- [x] **Step 4: Commit** `git add ios && git commit -m "iOS: broadcast extension writes screen + app audio with locked orientation"`
 
 ---
 
@@ -901,7 +901,7 @@ Note: `screenStart` is written at `broadcastStarted`; the first frame arrives ~0
   - `@MainActor final class BroadcastController: ObservableObject { @Published var isRecording: Bool; @Published var micEnabled: Bool /* persisted in AppGroup.defaults */; func startRecording(); func stopRecording(); func requestMicPermission() async -> Bool; static func makePickerView() -> RPSystemBroadcastPickerView }`
   - State source of truth: `UIScreen.main.isCaptured` observed via `UIScreen.capturedDidChangeNotification` plus Darwin `recordingStarted/recordingStopped`.
 
-- [ ] **Step 1: Implement `MicRecorder.swift`**
+- [x] **Step 1: Implement `MicRecorder.swift`**
 
 ```swift
 import AVFoundation
@@ -930,7 +930,7 @@ final class MicRecorder {
 }
 ```
 
-- [ ] **Step 2: Implement `BroadcastController.swift`**
+- [x] **Step 2: Implement `BroadcastController.swift`**
 
 ```swift
 import SwiftUI
@@ -1040,7 +1040,7 @@ final class DarwinBox { let handler: () -> Void; init(_ h: @escaping () -> Void)
 
 Simplification to apply while implementing: the mic file is started under a temporary base (`newBaseName()` at tap time) and renamed to the extension's base in `extensionStarted` (rename immediately there, not at stop, by calling `relocateMic` inside `extensionStarted` — AVAudioRecorder keeps writing to the moved inode). Delete `cleanupOrphanMic` orphans on every `RecordingStore.reload()` as well.
 
-- [ ] **Step 3: Build.** - [ ] **Step 4: Commit** `git add ios && git commit -m "iOS: app-side broadcast control and background mic recorder"`
+- [x] **Step 3: Build.** - [x] **Step 4: Commit** `git add ios && git commit -m "iOS: app-side broadcast control and background mic recorder"`
 
 ---
 
@@ -1054,7 +1054,7 @@ Simplification to apply while implementing: the mic file is started under a temp
 - Consumes: `BroadcastController`, `RecordingStore`, `CameraPiPController` (Task 9; use a protocol-free `@StateObject` created here, camera toggle wired in Task 9).
 - Produces: `HomeView`, `RecordButton(isRecording: Bool, action: () -> Void)`, `RecordingRow(file: RecordingFile, store: RecordingStore)`, `PickerHost: UIViewRepresentable` wrapping `BroadcastController.makePickerView()` (1×1 pt, hidden) exposing the view via a `@Binding var picker: RPSystemBroadcastPickerView?`.
 
-- [ ] **Step 1: Implement**
+- [x] **Step 1: Implement**
 
 `HomeViewModel.swift`:
 ```swift
@@ -1110,8 +1110,8 @@ VStack(spacing 24)
 
 `RecordingRow.swift`: `HStack { thumbnail 64×64 rounded (placeholder gray) ; VStack { displayName; "\(duration formatted mm:ss) · \(size formatted MB)" + (isExport ? " · export" : "") } }` loading info with `.task { info = await store.info(for: file) }`.
 
-- [ ] **Step 2: Build for simulator, run on the iPad simulator (`xcrun simctl boot`, `install`, `launch`) and screenshot (`xcrun simctl io booted screenshot`) to check the layout.** Expected: button, chips and empty list render.
-- [ ] **Step 3: Commit** `git add ios && git commit -m "iOS: home screen with record button, toggles and recording list"`
+- [x] **Step 2: Build for simulator, run on the iPad simulator (`xcrun simctl boot`, `install`, `launch`) and screenshot (`xcrun simctl io booted screenshot`) to check the layout.** Expected: button, chips and empty list render.
+- [x] **Step 3: Commit** `git add ios && git commit -m "iOS: home screen with record button, toggles and recording list"`
 
 ---
 
@@ -1124,7 +1124,7 @@ VStack(spacing 24)
 **Interfaces:**
 - Produces: `@MainActor final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureControllerDelegate { @Published var enabled: Bool; @Published var isPiPActive: Bool; static var isSystemWideSupported: Bool /* AVCaptureSession.isMultitaskingCameraAccessSupported */; func start() throws; func stop(); let previewLayer: AVCaptureVideoPreviewLayer }`, `struct CameraPreview: UIViewRepresentable` (inline 120×160 preview shown on Home when enabled).
 
-- [ ] **Step 1: Implement**
+- [x] **Step 1: Implement**
 
 ```swift
 import AVFoundation
@@ -1194,8 +1194,8 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
 
 Home wiring: `ToggleChip("Camera frontale")` → `vm.setCamera(on)` → request permission → `try camera.start()`; on `vm.toggleRecord()` when `camera.enabled` call `camera.showWindow()` after `startRecording` (0.5 s delay so the picker sheet is up first). When a recording finishes: keep the camera as the user left it.
 
-- [ ] **Step 2: Build; run on the physical iPad (`xcodebuild -destination 'platform=iOS,name=iPad di enzo' build` then `xcrun devicectl device install app` + `launch`) and verify the PiP window appears when backgrounding with camera on.**
-- [ ] **Step 3: Commit** `git add ios && git commit -m "iOS: floating front camera via video-call Picture in Picture"`
+- [x] **Step 2: Build; run on the physical iPad (`xcodebuild -destination 'platform=iOS,name=iPad di enzo' build` then `xcrun devicectl device install app` + `launch`) and verify the PiP window appears when backgrounding with camera on.**
+- [x] **Step 3: Commit** `git add ios && git commit -m "iOS: floating front camera via video-call Picture in Picture"`
 
 ---
 
@@ -1212,7 +1212,7 @@ Home wiring: `ToggleChip("Camera frontale")` → `vm.setCamera(on)` → request 
   - Playback skipping: periodic observer every 0.05 s; if `model.isRemoved(t)`, `seek(model.nextKeptStart(after: t) ?? model.duration)`; pause at end.
   - Selection defaults to `[0, min(5, duration)]` after load and to `[currentTime, currentTime+5]` when the user taps "Seleziona da qui".
 
-- [ ] **Step 1: Failing tests for `micRange`**
+- [x] **Step 1: Failing tests for `micRange`**
 
 ```swift
 import XCTest
@@ -1233,7 +1233,7 @@ final class CompositionBuilderTests: XCTestCase {
 }
 ```
 
-- [ ] **Step 2: Run → fails.** - [ ] **Step 3: Implement `CompositionBuilder.swift`**
+- [x] **Step 2: Run → fails.** - [x] **Step 3: Implement `CompositionBuilder.swift`**
 
 ```swift
 import AVFoundation
@@ -1278,15 +1278,15 @@ enum CompositionBuilder {
 }
 ```
 
-- [ ] **Step 4: Implement `EditorViewModel.swift`**
+- [x] **Step 4: Implement `EditorViewModel.swift`**
 
 Loads the raw asset with `AVPlayer(url:)` for preview (mic is mixed in only in export — keeps preview simple and instant; if a mic file exists, preview uses `CompositionBuilder.make(file:, kept: [0,duration])` as the player item so the voice is audible). Generates 16 thumbnails with `AVAssetImageGenerator` (`maximumSize` 160×160, times evenly spaced) into `thumbnails`. Periodic time observer implements the skip rule above. `removeSelection()` calls `model.remove(selection)` then moves `selection` to `[selection.end, min(selection.end+5, duration)]` and seeks to `selection.start`.
 
-- [ ] **Step 5: Implement `TimelineView.swift`**
+- [x] **Step 5: Implement `TimelineView.swift`**
 
 `GeometryReader` strip 72 pt tall: `HStack(spacing 0)` of thumbnails (`.resizable().scaledToFill()`), overlay `Canvas` drawing removed ranges as gray 60 % fill with diagonal hatch lines, the selection as a red-outlined rect with two 14 pt handles, and the playhead as a 2 pt white line. Gestures: `DragGesture` on left/right handle updates `selection.start/end` (clamped, keeping ≥ 0.2 s width); drag elsewhere = scrub (`seek`). Helper pure functions `x(for time:) -> CGFloat` and `time(for x:) -> Double`.
 
-- [ ] **Step 6: Implement `EditorView.swift`**
+- [x] **Step 6: Implement `EditorView.swift`**
 
 ```
 VStack {
@@ -1306,8 +1306,8 @@ VStack {
 .onDisappear { vm.player.pause() }
 ```
 
-- [ ] **Step 7: Run unit tests; build; open a recording on the simulator (copy any mp4 into the app-group container with `xcrun simctl`), check thumbnails, remove two ranges, verify playback skips them.**
-- [ ] **Step 8: Commit** `git add ios && git commit -m "iOS: editor with timeline, multi-range removal and skipping playback"`
+- [x] **Step 7: Run unit tests; build; open a recording on the simulator (copy any mp4 into the app-group container with `xcrun simctl`), check thumbnails, remove two ranges, verify playback skips them.**
+- [x] **Step 8: Commit** `git add ios && git commit -m "iOS: editor with timeline, multi-range removal and skipping playback"`
 
 ---
 
@@ -1324,7 +1324,7 @@ VStack {
   - `enum PhotoSaver { static func save(_ url: URL) async throws }` — `PHPhotoLibrary.requestAuthorization(for: .addOnly)`, then `performChanges { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }`.
   - `struct ExportSheet: View` — preset picker (3 rows with title/subtitle, radio), estimated size (`bitrate × keptDuration / 8` + audio), progress bar, buttons **Salva in Foto** and **Condividi** (`ShareLink(item: url)` shown after export completes), errors as alert.
 
-- [ ] **Step 1: Implement `Exporter.swift`**
+- [x] **Step 1: Implement `Exporter.swift`**
 
 ```swift
 import AVFoundation
@@ -1417,10 +1417,10 @@ final class Exporter {
 
 Note: `pump`'s continuation must resume exactly once — guard with a local `var done = false` flag inside the closure.
 
-- [ ] **Step 2: Implement `PhotoSaver.swift` and `ExportSheet.swift`** as specified in Interfaces. `ExportSheet` state machine: `.choosing(preset)` → `.exporting(progress)` → `.done(url)` | `.failed(String)`. After `.done`, "Salva in Foto" calls `PhotoSaver.save` and shows a checkmark "Salvato in Foto"; "Condividi" is a `ShareLink`. The exported file stays in the recordings folder; on dismiss, `store.reload()` is triggered by `HomeView.onAppear`.
+- [x] **Step 2: Implement `PhotoSaver.swift` and `ExportSheet.swift`** as specified in Interfaces. `ExportSheet` state machine: `.choosing(preset)` → `.exporting(progress)` → `.done(url)` | `.failed(String)`. After `.done`, "Salva in Foto" calls `PhotoSaver.save` and shows a checkmark "Salvato in Foto"; "Condividi" is a `ShareLink`. The exported file stays in the recordings folder; on dismiss, `store.reload()` is triggered by `HomeView.onAppear`.
 
-- [ ] **Step 3: Build; on the simulator export a recording with each preset; check sizes with `ls -l` inside the container; open the export in the list.**
-- [ ] **Step 4: Commit** `git add ios && git commit -m "iOS: reader/writer exporter with presets, export sheet, save to Photos"`
+- [x] **Step 3: Build; on the simulator export a recording with each preset; check sizes with `ls -l` inside the container; open the export in the list.**
+- [x] **Step 4: Commit** `git add ios && git commit -m "iOS: reader/writer exporter with presets, export sheet, save to Photos"`
 
 ---
 
@@ -1430,10 +1430,10 @@ Note: `pump`'s continuation must resume exactly once — guard with a local `var
 - Modify: `ios/RegisterS/Resources/Localizable.xcstrings` (all Italian keys with `en` translations)
 - Create: `ios/RegisterS/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json` + `icon-1024.png`, `ios/scripts/make_icon.swift`
 
-- [ ] **Step 1: Collect every `String(localized:)`/SwiftUI literal key** with `grep -rhoE 'String\(localized: "[^"]+"\)|Text\("[^"]+"\)|Button\("[^"]+"' ios/RegisterS | sort -u` and write the catalog: `{"sourceLanguage":"it","version":"1.0","strings":{"Registra":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Record"}}}}, ...}}` for: Registra, Ferma, Microfono, Camera frontale, Tocca per registrare lo schermo, Registrazione in corso…, Rimuovi, Annulla, Esporta, Comprimi, Salva in Foto, Condividi, Salvato in Foto, Originale, Media (720p), Piccola (480p), Qualità massima, file grande, Buon compromesso, File molto piccolo, Durata finale, Microfono non autorizzato, Apri Impostazioni, Spazio insufficiente, Libera almeno 500 MB., Su iPhone la finestra camera resta attiva solo con l'app aperta., Video salvato in RegisterS, Camera frontale non disponibile, Nessuna registrazione. Tocca il tasto rosso per iniziare., Esportazione in corso…, Errore di esportazione, Riprova, Elimina.
-- [ ] **Step 2: Icon**: `ios/scripts/make_icon.swift` draws with Core Graphics a 1024×1024 PNG: dark gradient background (#1C1C1E→#2C2C2E), white ring, red filled circle; run with `swift ios/scripts/make_icon.swift ios/RegisterS/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png`. `Contents.json`: single universal 1024 image `{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}`.
-- [ ] **Step 3: Build with `-quiet`; verify no "missing icon" warnings; run once with `-AppleLanguages '(en)'` launch argument on the simulator to see English.**
-- [ ] **Step 4: Commit** `git add ios && git commit -m "iOS: Italian/English strings and app icon"`
+- [x] **Step 1: Collect every `String(localized:)`/SwiftUI literal key** with `grep -rhoE 'String\(localized: "[^"]+"\)|Text\("[^"]+"\)|Button\("[^"]+"' ios/RegisterS | sort -u` and write the catalog: `{"sourceLanguage":"it","version":"1.0","strings":{"Registra":{"localizations":{"en":{"stringUnit":{"state":"translated","value":"Record"}}}}, ...}}` for: Registra, Ferma, Microfono, Camera frontale, Tocca per registrare lo schermo, Registrazione in corso…, Rimuovi, Annulla, Esporta, Comprimi, Salva in Foto, Condividi, Salvato in Foto, Originale, Media (720p), Piccola (480p), Qualità massima, file grande, Buon compromesso, File molto piccolo, Durata finale, Microfono non autorizzato, Apri Impostazioni, Spazio insufficiente, Libera almeno 500 MB., Su iPhone la finestra camera resta attiva solo con l'app aperta., Video salvato in RegisterS, Camera frontale non disponibile, Nessuna registrazione. Tocca il tasto rosso per iniziare., Esportazione in corso…, Errore di esportazione, Riprova, Elimina.
+- [x] **Step 2: Icon**: `ios/scripts/make_icon.swift` draws with Core Graphics a 1024×1024 PNG: dark gradient background (#1C1C1E→#2C2C2E), white ring, red filled circle; run with `swift ios/scripts/make_icon.swift ios/RegisterS/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png`. `Contents.json`: single universal 1024 image `{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}`.
+- [x] **Step 3: Build with `-quiet`; verify no "missing icon" warnings; run once with `-AppleLanguages '(en)'` launch argument on the simulator to see English.**
+- [x] **Step 4: Commit** `git add ios && git commit -m "iOS: Italian/English strings and app icon"`
 
 ---
 
@@ -1442,8 +1442,8 @@ Note: `pump`'s continuation must resume exactly once — guard with a local `var
 **Files:**
 - Create: `ios/scripts/build_testflight.sh`, `ios/scripts/ExportOptions.plist`, `ios/scripts/check_asc_app.sh`, `docs/testing.md`
 
-- [ ] **Step 1: `check_asc_app.sh`** — builds an ES256 JWT for the App Store Connect API with `python3` (`cryptography` if importable, else `openssl dgst -sha256 -sign` on the raw header.payload) from `~/.appstoreconnect/private_keys/AuthKey_D8MBA6J23R.p8` (key id `D8MBA6J23R`) and `~/.appstoreconnect/issuer_id`; calls `GET https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=com.enzo.registers`; prints the app id or "MISSING". Never prints the token or key.
-- [ ] **Step 2: `ExportOptions.plist`**
+- [x] **Step 1: `check_asc_app.sh`** — builds an ES256 JWT for the App Store Connect API with `python3` (`cryptography` if importable, else `openssl dgst -sha256 -sign` on the raw header.payload) from `~/.appstoreconnect/private_keys/AuthKey_D8MBA6J23R.p8` (key id `D8MBA6J23R`) and `~/.appstoreconnect/issuer_id`; calls `GET https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=com.enzo.registers`; prints the app id or "MISSING". Never prints the token or key.
+- [x] **Step 2: `ExportOptions.plist`**
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -1458,7 +1458,7 @@ Note: `pump`'s continuation must resume exactly once — guard with a local `var
 </dict></plist>
 ```
 
-- [ ] **Step 3: `build_testflight.sh`**
+- [x] **Step 3: `build_testflight.sh`**
 
 ```bash
 #!/bin/bash
@@ -1483,3 +1483,6 @@ echo "Uploaded build $BUILD_NUMBER"
 - [ ] **Step 5: Run `check_asc_app.sh`; if MISSING create the app record in App Store Connect (website, user session) with name "RegisterS", bundle id `com.enzo.registers`, SKU `registers`, primary language Italian.**
 - [ ] **Step 6: Run `build_testflight.sh`; confirm "Upload succeeded"; wait for processing (poll `GET /v1/builds?filter[app]=<id>` every 2 min) and report the build number.**
 - [ ] **Step 7: Commit** `git add ios docs && git commit -m "iOS: TestFlight build script and manual test checklist"`
+
+
+**Status 2026-09-04:** Steps 4-6 blocked: xcodebuild automatic signing with the API key fails ("Authentication failed"), so signing is manual via `scripts/provision.py`. The App Group `group.com.enzo.registers` must be created and assigned to both App IDs on developer.apple.com, and the app record created on App Store Connect (neither is possible through the public API). After that: `python3 scripts/provision.py all` then `scripts/build_testflight.sh`.
