@@ -10,17 +10,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOKEN = subprocess.check_output([sys.executable, os.path.join(HERE, "asc_token.py")]).decode().strip()
 
 def api(method, path, body=None):
-    cmd = ["curl", "-sSg", "--max-time", "60", "-X", method, "-H", f"Authorization: Bearer {TOKEN}",
+    cmd = ["curl", "-sSg", "--max-time", "180", "-X", method, "-H", f"Authorization: Bearer {TOKEN}",
            "-H", "Content-Type: application/json", "-w", "\n%{http_code}", API + path]
     if body is not None: cmd += ["-d", json.dumps(body)]
-    try:
-        out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL).decode()
-    except subprocess.CalledProcessError as e:
-        raise SystemExit(f"curl failed ({e.returncode}) for {method} {path}")
-    text, code = out.rsplit("\n", 1)
-    if not code.startswith("2"):
-        raise SystemExit(f"API {method} {path} -> {code}: {text[:400]}")
-    return json.loads(text) if text.strip() else {}
+    last = None
+    for attempt in range(3):
+        try:
+            out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL).decode()
+            text, code = out.rsplit("\n", 1)
+            if code.startswith("2"):
+                return json.loads(text) if text.strip() else {}
+            if code.startswith("5") or code == "429":
+                last = f"{code}: {text[:300]}"; continue
+            raise SystemExit(f"API {method} {path} -> {code}: {text[:400]}")
+        except subprocess.CalledProcessError as e:
+            last = f"curl exit {e.returncode}"
+    raise SystemExit(f"API {method} {path} failed after retries: {last}")
 
 def local_serials(name):
     pem = subprocess.check_output(["security", "find-certificate", "-a", "-c", name, "-p"]).decode()
