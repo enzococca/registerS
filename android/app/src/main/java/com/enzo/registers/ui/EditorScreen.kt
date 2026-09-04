@@ -152,4 +152,7 @@ fun EditorScreen(file: RecordingFile, onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
         }
     }
+    if (showExport) {
+        ExportSheet(file = file, kept = model.kept, onDismiss = { showExport = false })
+    }
 }

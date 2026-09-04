@@ -1,7 +1,8 @@
 package com.enzo.registers.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,6 +30,9 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +42,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.enzo.registers.R
+import com.enzo.registers.edit.TimeRange
 import com.enzo.registers.library.RecordingFile
 import com.enzo.registers.library.RecordingStore
 import java.text.DateFormat
@@ -56,6 +63,7 @@ fun formatSize(bytes: Long): String = when {
     else -> String.format(Locale.getDefault(), "%.0f kB", bytes / 1e3)
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RecordingRow(
     file: RecordingFile,
@@ -65,6 +73,8 @@ fun RecordingRow(
     modifier: Modifier = Modifier,
 ) {
     val info by produceState<RecordingStore.RecordingInfo?>(initialValue = null, key1 = file) { value = loadInfo(file) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var showCompress by remember { mutableStateOf(false) }
     val dismissState = rememberSwipeToDismissBoxState()
     LaunchedEffect(dismissState.currentValue) {
         if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) onDelete()
@@ -85,10 +95,20 @@ fun RecordingRow(
         },
     ) {
         Surface(color = MaterialTheme.colorScheme.surface) {
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.compress)) },
+                    onClick = { menuOpen = false; showCompress = true },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.delete)) },
+                    onClick = { menuOpen = false; onDelete() },
+                )
+            }
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onOpen)
+                    .combinedClickable(onClick = onOpen, onLongClick = { menuOpen = true })
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -130,5 +150,9 @@ fun RecordingRow(
                 }
             }
         }
+    }
+    if (showCompress) {
+        val durationSec = (info?.durationMs ?: 0L) / 1000.0
+        ExportSheet(file = file, kept = listOf(TimeRange(0.0, durationSec)), onDismiss = { showCompress = false })
     }
 }
