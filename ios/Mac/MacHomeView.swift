@@ -2,9 +2,10 @@ import SwiftUI
 
 struct MacHomeView: View {
     @ObservedObject var vm: MacHomeViewModel
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 header.padding(.top, 20).padding(.bottom, 16)
                 Divider()
@@ -22,6 +23,11 @@ struct MacHomeView: View {
             .alert(String(localized: "Errore"), isPresented: Binding(get: { vm.lastError != nil }, set: { if !$0 { vm.lastError = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(vm.lastError ?? "") }
+            .onAppear {
+                #if DEBUG
+                if CommandLine.arguments.contains("-openFirstRecording"), let f = vm.store.recordings.first { path.append(f) }
+                #endif
+            }
         }
     }
 

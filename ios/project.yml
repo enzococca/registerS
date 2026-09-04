@@ -100,6 +100,9 @@ targets:
       - path: RegisterS/Home/RecordingRow.swift
       - path: RegisterS/Home/ToggleChip.swift
       - path: RegisterS/Resources
+    dependencies:
+      - sdk: AVKit.framework
+      - sdk: ScreenCaptureKit.framework
     info:
       path: Mac/Info.plist
       properties:
