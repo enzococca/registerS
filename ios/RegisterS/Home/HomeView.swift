@@ -49,7 +49,7 @@ struct HomeView: View {
             }
             .disabled(vm.isRecording)
             if vm.camera.enabled && !CameraPiPController.isSystemWideSupported {
-                Text(String(localized: "Su iPhone la finestra camera resta attiva solo con l'app aperta."))
+                Text(String(localized: "Su questo iPhone la camera compare nel video solo mentre RegisterS è aperta."))
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal)
             }
         }

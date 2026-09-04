@@ -69,7 +69,9 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
         let source = AVPictureInPictureController.ContentSource(activeVideoCallSourceView: sourceView, contentViewController: pipVC)
         let pip = AVPictureInPictureController(contentSource: source)
         pip.delegate = self
-        pip.canStartPictureInPictureAutomaticallyFromInline = true
+        // Without multitasking camera access (iPhone without Apple's entitlement) the camera stops in the
+        // background and the floating window would be black, so only float where the camera keeps running.
+        pip.canStartPictureInPictureAutomaticallyFromInline = session.isMultitaskingCameraAccessSupported
         pipController = pip
     }
 
