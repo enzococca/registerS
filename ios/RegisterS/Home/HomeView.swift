@@ -2,9 +2,10 @@ import SwiftUI
 
 struct HomeView: View {
     @StateObject private var vm = HomeViewModel()
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 header.padding(.top, 8).padding(.bottom, 12)
                 list
@@ -19,6 +20,11 @@ struct HomeView: View {
             .alert(String(localized: "Spazio insufficiente"), isPresented: $vm.freeSpaceAlert) { Button("OK", role: .cancel) {} } message: { Text(String(localized: "Libera almeno 500 MB.")) }
             .alert(String(localized: "Errore"), isPresented: Binding(get: { vm.broadcast.lastError != nil }, set: { if !$0 { vm.broadcast.lastError = nil } })) { Button("OK", role: .cancel) {} } message: { Text(vm.broadcast.lastError ?? "") }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in vm.store.reload() }
+            .onAppear {
+                #if DEBUG
+                if CommandLine.arguments.contains("-openFirstRecording"), let f = vm.store.recordings.first { path.append(f) }
+                #endif
+            }
         }
     }
 
