@@ -22,6 +22,18 @@ final class MacHomeViewModel: ObservableObject {
         micEnabled = UserDefaults.standard.bool(forKey: "micEnabled")
         store.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
         store.reload()
+        #if DEBUG
+        // Debug hook: `-autoRecord <seconds>` starts a recording 2 s after launch and stops it after <seconds>.
+        if let i = CommandLine.arguments.firstIndex(of: "-autoRecord"), i + 1 < CommandLine.arguments.count,
+           let secs = Double(CommandLine.arguments[i + 1]) {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                self.start()
+                try? await Task.sleep(for: .seconds(secs))
+                if self.isRecording { self.stop() }
+            }
+        }
+        #endif
     }
 
     func toggleRecord() { isRecording ? stop() : start() }
@@ -64,7 +76,7 @@ final class MacHomeViewModel: ObservableObject {
         guard !isBusy else { return }
         isBusy = true
         Task {
-            do { _ = try await recorder.stop() } catch { lastError = error.localizedDescription }
+            do { let url = try await recorder.stop(); DebugLog.append("mac", "file ready \(url.path)") } catch { lastError = error.localizedDescription; DebugLog.append("mac", "stop error \(error)") }
             timer?.cancel(); timer = nil
             isRecording = false
             store.reload()
