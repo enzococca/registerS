@@ -47,8 +47,17 @@ def bundle_id(identifier):
     if not d: raise SystemExit(f"bundle id {identifier} not registered")
     return d[0]["id"]
 
+def all_profiles():
+    out, path = [], "/profiles?limit=200&fields[profiles]=name"
+    while path:
+        d = api("GET", path)
+        out += d["data"]
+        nxt = d.get("links", {}).get("next")
+        path = nxt.replace(API, "") if nxt else None
+    return out
+
 def ensure_profile(name, ptype, bid, certs, devices):
-    for p in api("GET", f"/profiles?filter[name]={urllib.parse.quote(name)}&limit=50")["data"]:
+    for p in all_profiles():
         if p["attributes"]["name"] == name:
             api("DELETE", f"/profiles/{p['id']}")
     rel = {"bundleId": {"data": {"type": "bundleIds", "id": bid}},
