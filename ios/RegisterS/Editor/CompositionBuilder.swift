@@ -24,9 +24,12 @@ enum CompositionBuilder {
         cv.preferredTransform = transform
         let ca = aTracks.compactMap { _ in comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) }
 
+        // The mic asset must outlive the insertions below: an AVAssetTrack does not retain its asset.
+        var micAsset: AVURLAsset?
         var micTrack: AVAssetTrack?; var micDuration = 0.0; var cm: AVMutableCompositionTrack?
         if FileManager.default.fileExists(atPath: file.micURL.path) {
             let m = AVURLAsset(url: file.micURL)
+            micAsset = m
             micTrack = try? await m.loadTracks(withMediaType: .audio).first
             micDuration = (try? await m.load(.duration).seconds) ?? 0
             if micTrack != nil { cm = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) }
@@ -45,10 +48,12 @@ enum CompositionBuilder {
                 let at = cursor + CMTime(seconds: lead, preferredTimescale: 600)
                 let mrange = CMTimeRange(start: CMTime(seconds: mr.start, preferredTimescale: 600),
                                          end: CMTime(seconds: mr.end, preferredTimescale: 600))
-                try? cm.insertTimeRange(mrange, of: micTrack, at: at)
+                do { try cm.insertTimeRange(mrange, of: micTrack, at: at) }
+                catch { DebugLog.append("comp", "mic insert failed: \(error)") }
             }
             cursor = cursor + range.duration
         }
+        withExtendedLifetime(micAsset) {}
         let upright = size.applying(transform)
         return (comp, CGSize(width: abs(upright.width), height: abs(upright.height)))
     }

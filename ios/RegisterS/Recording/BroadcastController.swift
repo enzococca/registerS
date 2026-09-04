@@ -49,7 +49,7 @@ final class BroadcastController: ObservableObject {
         if micEnabled && !mic.isRecording {
             let tempURL = RecordingFile(url: RecordingFile.videoURL(base: RecordingFile.newBaseName())).micURL
             do { micStart = try mic.start(url: tempURL); pendingMic = true }
-            catch { lastError = error.localizedDescription; pendingMic = false }
+            catch { lastError = error.localizedDescription; pendingMic = false; DebugLog.append("app", "mic start failed: \(error)") }
         }
         for case let b as UIButton in picker.subviews { b.sendActions(for: .touchUpInside) }
     }
@@ -64,6 +64,7 @@ final class BroadcastController: ObservableObject {
     // MARK: - internal
 
     private func extensionStarted() {
+        DebugLog.append("app", "extensionStarted pendingMic=\(pendingMic) micRecording=\(mic.isRecording) currentFile=\(AppGroup.defaults.string(forKey: AppGroup.Key.currentFile) ?? "nil") appState=\(UIApplication.shared.applicationState.rawValue)")
         guard let base = AppGroup.defaults.string(forKey: AppGroup.Key.currentFile) else { return }
         if pendingMic, mic.isRecording, let from = mic.url, let micStart {
             let file = RecordingFile(url: RecordingFile.videoURL(base: base))
@@ -74,6 +75,7 @@ final class BroadcastController: ObservableObject {
             let screenStart = AppGroup.defaults.double(forKey: AppGroup.Key.screenStart)
             RecordingSidecar(micStart: micStart.timeIntervalSince1970, screenStart: screenStart).save(for: file)
             micBase = base
+            DebugLog.append("app", "mic relocated to \(file.micURL.lastPathComponent) offset=\(screenStart - micStart.timeIntervalSince1970)")
         }
         pendingMic = false
         sync()
@@ -92,6 +94,7 @@ final class BroadcastController: ObservableObject {
 
     private func sync() {
         let captured = Self.screenIsCaptured || AppGroup.defaults.bool(forKey: AppGroup.Key.isRecording)
+        if isRecording != captured { DebugLog.append("app", "sync captured=\(captured) screen=\(Self.screenIsCaptured) micRecording=\(mic.isRecording) micBase=\(micBase ?? "nil")") }
         if isRecording && !captured {
             if mic.isRecording { mic.stop() }
             micBase = nil; micStart = nil; pendingMic = false

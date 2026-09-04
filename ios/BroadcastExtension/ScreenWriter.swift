@@ -18,6 +18,9 @@ final class ScreenWriter {
     private(set) var isStarted = false
     private var lastVideoPTS = CMTime.invalid
     private(set) var frameCount = 0
+    private(set) var audioCount = 0
+    private(set) var audioDropped = 0
+    var statusDescription: String { guard let w = writer else { return "no writer" }; return "\(w.status.rawValue) \(w.error?.localizedDescription ?? "")" }
 
     init(url: URL) { self.url = url }
 
@@ -51,7 +54,8 @@ final class ScreenWriter {
         let ai = AVAssetWriterInput(mediaType: .audio, outputSettings: aSettings)
         ai.expectsMediaDataInRealTime = true
         for i in [vi, ai] where w.canAdd(i) { w.add(i) }
-        guard w.startWriting() else { throw w.error ?? NSError(domain: "ScreenWriter", code: 1) }
+        guard w.startWriting() else { DebugLog.append("writer", "startWriting failed: \(w.error?.localizedDescription ?? "?")"); throw w.error ?? NSError(domain: "ScreenWriter", code: 1) }
+        DebugLog.append("writer", "started canvas=\(Int(canvas.width))x\(Int(canvas.height)) bitrate=\(bitrate)")
         w.startSession(atSourceTime: CMSampleBufferGetPresentationTimeStamp(sb))
         writer = w; videoInput = vi; adaptor = ad; audioInput = ai
         pool = ad.pixelBufferPool
@@ -100,8 +104,8 @@ final class ScreenWriter {
 
     func append(appAudio sb: CMSampleBuffer) {
         queue.sync {
-            guard isStarted, let ai = audioInput, ai.isReadyForMoreMediaData else { return }
-            ai.append(sb)
+            guard isStarted, let ai = audioInput, ai.isReadyForMoreMediaData else { audioDropped += 1; return }
+            if ai.append(sb) { audioCount += 1 } else { audioDropped += 1; if audioDropped == 1 { DebugLog.append("writer", "audio append failed: \(writer?.error?.localizedDescription ?? "?")") } }
         }
     }
 
