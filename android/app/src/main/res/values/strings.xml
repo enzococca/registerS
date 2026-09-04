@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">RegisterS</string>
     <string name="notif_channel">Registrazione</string>
+    <string name="stop">Stop</string>
+    <string name="notif_recording">Registrazione schermo in corso</string>
+    <string name="no_frames">Nessun frame registrato</string>
 </resources>
