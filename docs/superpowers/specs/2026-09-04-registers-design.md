@@ -294,3 +294,29 @@ output: kept segments [(s,e)...] in order; total kept duration
    1920 px and avoiding buffering; verified on device.
 3. Android internal-audio capture only works for apps that permit it; the
    recording still succeeds with silence for those apps.
+
+## 10. macOS addendum (approved 2026-09-04)
+
+Native macOS 15+ target `RegisterSMac` in the same xcodegen project, same UX
+(REC button, Microfono / Camera frontale toggles, list, editor, export).
+
+- **Recording**: ScreenCaptureKit. `SCStream` on the main display with
+  `SCRecordingOutput` (H.264 MP4 written by the system), `capturesAudio` for
+  system audio and `captureMicrophone` when the toggle is on. Cursor shown.
+  Stop from the in-app button or the menu-bar item. Screen Recording,
+  Microphone and Camera permissions are requested by macOS on first use.
+- **Camera window**: floating, non-activating `NSPanel` (always on top,
+  draggable, 240×180) with an `AVCaptureVideoPreviewLayer`; it is part of the
+  display so ScreenCaptureKit records it. No entitlement needed.
+- **Storage**: sandboxed app container `Application Support/RegisterS/Recordings`
+  (no App Group on Mac: no extension). "Salva in Filmati" copies the export
+  to `~/Movies` (movies read-write entitlement); "Condividi" uses the system
+  share picker.
+- **Shared code**: `Shared/`, `Editor/`, `Export/` are compiled into both
+  targets; UIKit-only bits are isolated behind `PlatformImage` and
+  `#if os(iOS)`.
+- **Distribution**: TestFlight for Mac, same App Store Connect record
+  (universal bundle id `com.enzo.registers`, macOS platform added by Enzo on
+  the website). Profiles `MAC_APP_DEVELOPMENT` / `MAC_APP_STORE` created by
+  `provision.py`; the .pkg upload needs a Mac Installer Distribution
+  certificate, created through the API if missing.
