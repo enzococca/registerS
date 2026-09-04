@@ -17,13 +17,24 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
     private let pipLayer: AVCaptureVideoPreviewLayer
     private let sessionQueue = DispatchQueue(label: "com.enzo.registers.camera")
 
+    /// Fills the PiP view controller and keeps the preview layer sized to its bounds.
+    private final class PiPContentView: UIView {
+        var previewLayer: AVCaptureVideoPreviewLayer? { didSet { if let l = previewLayer { layer.addSublayer(l); setNeedsLayout() } } }
+        override func layoutSubviews() { super.layoutSubviews(); previewLayer?.frame = bounds }
+    }
+    private let pipContent = PiPContentView()
+
     override init() {
         pipLayer = AVCaptureVideoPreviewLayer(session: session)
         super.init()
         pipLayer.videoGravity = .resizeAspectFill
         pipVC.preferredContentSize = CGSize(width: 180, height: 240)
-        pipVC.view.layer.addSublayer(pipLayer)
         pipVC.view.backgroundColor = .black
+        pipContent.frame = pipVC.view.bounds
+        pipContent.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        pipContent.backgroundColor = .black
+        pipVC.view.addSubview(pipContent)
+        pipContent.previewLayer = pipLayer
     }
 
     func makePreviewLayer() -> AVCaptureVideoPreviewLayer {
@@ -75,7 +86,7 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
         enabled = false
     }
 
-    func layoutPiPLayer() { pipLayer.frame = pipVC.view.bounds }
+    func layoutPiPLayer() { pipContent.frame = pipVC.view.bounds; pipContent.setNeedsLayout(); pipContent.layoutIfNeeded() }
 
     nonisolated func pictureInPictureControllerWillStartPictureInPicture(_ c: AVPictureInPictureController) {
         Task { @MainActor in self.layoutPiPLayer() }
