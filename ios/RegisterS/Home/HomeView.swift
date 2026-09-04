@@ -1,0 +1,91 @@
+import SwiftUI
+
+struct HomeView: View {
+    @StateObject private var vm = HomeViewModel()
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                header.padding(.top, 8).padding(.bottom, 12)
+                list
+            }
+            .navigationTitle("RegisterS")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: RecordingFile.self) { EditorView(file: $0, store: vm.store) }
+            .background(PickerHost(picker: $vm.picker).frame(width: 1, height: 1).opacity(0.02), alignment: .topLeading)
+            .sheet(item: $vm.compressFile) { f in ExportSheet(file: f, kept: nil, store: vm.store) }
+            .alert(String(localized: "Microfono non autorizzato"), isPresented: $vm.micDenied) { settingsButtons }
+            .alert(String(localized: "Camera non autorizzata"), isPresented: $vm.cameraDenied) { settingsButtons }
+            .alert(String(localized: "Spazio insufficiente"), isPresented: $vm.freeSpaceAlert) { Button("OK", role: .cancel) {} } message: { Text(String(localized: "Libera almeno 500 MB.")) }
+            .alert(String(localized: "Errore"), isPresented: Binding(get: { vm.broadcast.lastError != nil }, set: { if !$0 { vm.broadcast.lastError = nil } })) { Button("OK", role: .cancel) {} } message: { Text(vm.broadcast.lastError ?? "") }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in vm.store.reload() }
+        }
+    }
+
+    private var settingsButtons: some View {
+        Group {
+            Button(String(localized: "Apri Impostazioni")) { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private var header: some View {
+        VStack(spacing: 18) {
+            HStack(alignment: .center, spacing: 24) {
+                RecordButton(isRecording: vm.isRecording) { vm.toggleRecord() }
+                if vm.camera.enabled { CameraPreview(controller: vm.camera).frame(width: 96, height: 128) }
+            }
+            Text(vm.isRecording ? String(localized: "Registrazione in corso…") : String(localized: "Tocca per registrare lo schermo"))
+                .font(.subheadline).foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                ToggleChip(title: String(localized: "Microfono"), systemImage: "mic.fill",
+                           isOn: Binding(get: { vm.broadcast.micEnabled }, set: { vm.setMic($0) }))
+                ToggleChip(title: String(localized: "Camera frontale"), systemImage: "person.crop.circle",
+                           isOn: Binding(get: { vm.camera.enabled }, set: { vm.setCamera($0) }))
+            }
+            .disabled(vm.isRecording)
+            if vm.camera.enabled && !CameraPiPController.isSystemWideSupported {
+                Text(String(localized: "Su iPhone la finestra camera resta attiva solo con l'app aperta."))
+                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal)
+            }
+        }
+        .padding(.horizontal)
+    }
+
+    private var list: some View {
+        Group {
+            if vm.store.recordings.isEmpty {
+                ContentUnavailableView(String(localized: "Nessuna registrazione"), systemImage: "record.circle",
+                                       description: Text(String(localized: "Tocca il tasto rosso per iniziare.")))
+            } else {
+                List {
+                    ForEach(vm.store.recordings) { f in
+                        NavigationLink(value: f) { RecordingRow(file: f, store: vm.store) }
+                            .contextMenu {
+                                Button { vm.compressFile = f } label: { Label(String(localized: "Comprimi"), systemImage: "arrow.down.circle") }
+                                Button(role: .destructive) { vm.store.delete(f) } label: { Label(String(localized: "Elimina"), systemImage: "trash") }
+                            }
+                    }
+                    .onDelete { idx in idx.map { vm.store.recordings[$0] }.forEach { vm.store.delete($0) } }
+                }
+                .listStyle(.insetGrouped)
+            }
+        }
+    }
+}
+
+struct ToggleChip: View {
+    let title: String
+    let systemImage: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: systemImage).foregroundStyle(isOn ? Color.red : Color.secondary)
+            Text(title).font(.subheadline)
+            Toggle("", isOn: $isOn).labelsHidden().tint(.red)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Color.secondary.opacity(0.12)).clipShape(Capsule())
+    }
+}
