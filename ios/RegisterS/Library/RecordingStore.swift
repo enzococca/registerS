@@ -1,8 +1,8 @@
 import Foundation
 import AVFoundation
-import UIKit
+import SwiftUI
 
-struct RecordingInfo { var duration: Double; var fileSize: Int64; var thumbnail: UIImage? }
+struct RecordingInfo { var duration: Double; var fileSize: Int64; var thumbnail: PlatformImage? }
 
 @MainActor
 final class RecordingStore: ObservableObject {
@@ -47,7 +47,7 @@ final class RecordingStore: ObservableObject {
         gen.appliesPreferredTrackTransform = true
         gen.maximumSize = CGSize(width: 400, height: 400)
         let cg = try? await gen.image(at: CMTime(seconds: min(0.5, duration / 2), preferredTimescale: 600)).image
-        let info = RecordingInfo(duration: duration, fileSize: size, thumbnail: cg.map { UIImage(cgImage: $0) })
+        let info = RecordingInfo(duration: duration, fileSize: size, thumbnail: cg.map { PlatformImage(cg: $0) })
         infoCache[f.id] = info
         return info
     }

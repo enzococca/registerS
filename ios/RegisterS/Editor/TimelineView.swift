@@ -73,7 +73,7 @@ struct TimelineView: View {
                 Rectangle().fill(Color.secondary.opacity(0.2))
             } else {
                 ForEach(Array(vm.thumbnails.enumerated()), id: \.offset) { _, img in
-                    Image(uiImage: img).resizable().scaledToFill()
+                    Image(platformImage: img).resizable().scaledToFill()
                         .frame(width: width / CGFloat(vm.thumbnails.count), height: height).clipped()
                 }
             }

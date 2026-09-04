@@ -43,12 +43,12 @@ struct ExportSheet: View {
             }
             .padding()
             .navigationTitle(kept == nil ? String(localized: "Comprimi") : String(localized: "Esporta"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Chiudi")) { exporter?.cancel(); dismiss() } } }
             .task { info = await store.info(for: file) }
             .interactiveDismissDisabled({ if case .exporting = phase { return true } else { return false } }())
         }
-        .presentationDetents([.medium, .large])
+        .sheetSizing()
     }
 
     private var chooser: some View {
@@ -89,7 +89,7 @@ struct ExportSheet: View {
                     do { try await PhotoSaver.save(url); saved = true } catch { saveError = error.localizedDescription }
                 }
             } label: {
-                Label(saved ? String(localized: "Salvato in Foto") : String(localized: "Salva in Foto"),
+                Label(saved ? PhotoSaver.savedTitle : PhotoSaver.actionTitle,
                       systemImage: saved ? "checkmark" : "photo.on.rectangle").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).tint(.red).controlSize(.large).disabled(saved)

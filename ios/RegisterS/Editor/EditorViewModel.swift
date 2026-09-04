@@ -9,7 +9,7 @@ final class EditorViewModel: ObservableObject {
     @Published var selection = TimeRange(start: 0, end: 0)
     @Published var currentTime: Double = 0
     @Published var isPlaying = false
-    @Published var thumbnails: [UIImage] = []
+    @Published var thumbnails: [PlatformImage] = []
     @Published var aspect: CGFloat = 9.0 / 16.0
     @Published var loadError: String?
     let player = AVPlayer()
@@ -62,9 +62,9 @@ final class EditorViewModel: ObservableObject {
         gen.requestedTimeToleranceAfter = CMTime(seconds: 0.5, preferredTimescale: 600)
         let count = 16
         let times = (0..<count).map { CMTime(seconds: duration * (Double($0) + 0.5) / Double(count), preferredTimescale: 600) }
-        var out: [UIImage] = []
+        var out: [PlatformImage] = []
         for await r in gen.images(for: times) {
-            if let cg = try? r.image { out.append(UIImage(cgImage: cg)) }
+            if let cg = try? r.image { out.append(PlatformImage(cg: cg)) }
         }
         thumbnails = out
     }

@@ -54,7 +54,7 @@ struct EditorView: View {
         }
         .padding()
         .navigationTitle(file.displayName)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineTitle()
         .sheet(isPresented: $showExport) { ExportSheet(file: file, kept: vm.model.kept, store: store) }
         .task { await vm.load() }
         .onDisappear { vm.player.pause() }

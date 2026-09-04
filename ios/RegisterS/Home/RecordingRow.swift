@@ -10,7 +10,7 @@ struct RecordingRow: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.15))
                 if let t = info?.thumbnail {
-                    Image(uiImage: t).resizable().scaledToFill()
+                    Image(platformImage: t).resizable().scaledToFill()
                 } else {
                     Image(systemName: "film").foregroundStyle(.secondary)
                 }

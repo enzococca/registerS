@@ -490,6 +490,106 @@
           }
         }
       }
+    },
+    "Salva in Filmati": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Movies"
+          }
+        }
+      }
+    },
+    "Salvato in Filmati": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to Movies"
+          }
+        }
+      }
+    },
+    "Registra schermo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record screen"
+          }
+        }
+      }
+    },
+    "Ferma registrazione": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop recording"
+          }
+        }
+      }
+    },
+    "Esci": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
+          }
+        }
+      }
+    },
+    "Registrazione schermo non autorizzata": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen recording not allowed"
+          }
+        }
+      }
+    },
+    "Apri Impostazioni di Sistema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open System Settings"
+          }
+        }
+      }
+    },
+    "Consenti a RegisterS di registrare lo schermo in Privacy e sicurezza → Registrazione schermo, poi riprova.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow RegisterS to record the screen in Privacy & Security → Screen Recording, then try again."
+          }
+        }
+      }
+    },
+    "Registrazione fallita": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording failed"
+          }
+        }
+      }
+    },
+    "Nessuno schermo disponibile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No display available"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

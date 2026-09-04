@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Creates/refreshes development and App Store provisioning profiles for RegisterS via the
 App Store Connect API (manual signing, no Xcode account needed) and installs them locally.
-Usage: provision.py [dev|store|all]   (default: all)"""
+Usage: provision.py [dev|store|mac|all]   (default: all)"""
 import base64, json, os, re, subprocess, sys, urllib.request, plistlib
 API = "https://api.appstoreconnect.apple.com/v1"
 TEAM = "668967U5LQ"
@@ -81,6 +81,15 @@ what = sys.argv[1] if len(sys.argv) > 1 else "all"
 dev_certs = cert_ids("DEVELOPMENT", local_serials("Apple Development")) if what in ("dev", "all") else []
 dist_certs = cert_ids("DISTRIBUTION", local_serials("Apple Distribution")) if what in ("store", "all") else []
 devices = [d["id"] for d in api("GET", "/devices?limit=100&filter[platform]=IOS&filter[status]=ENABLED")["data"]]
+mac_devices = [d["id"] for d in api("GET", "/devices?limit=100&filter[platform]=MAC_OS&filter[status]=ENABLED")["data"]]
+if what in ("mac", "all"):
+    mac_bid = bundle_id("com.enzo.registers")
+    mac_dev = cert_ids("DEVELOPMENT", local_serials("Apple Development"))
+    mac_dist = cert_ids("DISTRIBUTION", local_serials("Apple Distribution"))
+    ensure_profile("RegisterS Mac Dev", "MAC_APP_DEVELOPMENT", mac_bid, mac_dev, mac_devices)
+    ensure_profile("RegisterS Mac Store", "MAC_APP_STORE", mac_bid, mac_dist, None)
+if what == "mac":
+    sys.exit(0)
 for b in BUNDLES:
     bid = bundle_id(b)
     short = "app" if b == "com.enzo.registers" else "broadcast"

@@ -4,10 +4,17 @@ enum AppGroup {
     static let id = "group.com.enzo.registers"
 
     static var containerURL: URL {
+        #if os(macOS)
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+            .appendingPathComponent("RegisterS", isDirectory: true)
+        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        return base
+        #else
         guard let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id) else {
             fatalError("App Group container missing: \(id)")
         }
         return url
+        #endif
     }
 
     /// Directory where recordings and exports live.
@@ -17,7 +24,13 @@ enum AppGroup {
         return url
     }
 
-    static var defaults: UserDefaults { UserDefaults(suiteName: id)! }
+    static var defaults: UserDefaults {
+        #if os(macOS)
+        return UserDefaults.standard
+        #else
+        return UserDefaults(suiteName: id)!
+        #endif
+    }
 
     enum Key {
         static let micEnabled = "micEnabled"
