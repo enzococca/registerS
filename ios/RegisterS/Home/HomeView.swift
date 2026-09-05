@@ -39,7 +39,10 @@ struct HomeView: View {
         VStack(spacing: 18) {
             HStack(alignment: .center, spacing: 24) {
                 RecordButton(isRecording: vm.isRecording) { vm.toggleRecord() }
-                if vm.camera.enabled { CameraPreview(controller: vm.camera).frame(width: 96, height: 128) }
+                if vm.camera.enabled {
+                    CameraPreview(controller: vm.camera)
+                        .frame(width: vm.camera.inlineSize.width, height: vm.camera.inlineSize.height)
+                }
             }
             Text(vm.isRecording ? String(localized: "Registrazione in corso…") : String(localized: "Tocca per registrare lo schermo"))
                 .font(.subheadline).foregroundStyle(.secondary)
@@ -48,6 +51,15 @@ struct HomeView: View {
                 VStack(spacing: 10) { chips }
             }
             .disabled(vm.isRecording)
+            if vm.camera.enabled {
+                VStack(spacing: 6) {
+                    Text(String(localized: "Dimensione riquadro camera")).font(.caption).foregroundStyle(.secondary)
+                    Picker("", selection: Binding(get: { vm.camera.size }, set: { vm.camera.size = $0 })) {
+                        ForEach(CameraWindowSize.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 320)
+                }
+            }
             if vm.camera.enabled && !vm.camera.keepsRunningInBackground {
                 Text(String(localized: "Su questo dispositivo la camera compare nel video solo mentre RegisterS è aperta."))
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal)
