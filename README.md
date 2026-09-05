@@ -25,3 +25,6 @@ Spec: `docs/superpowers/specs/2026-09-04-registers-design.md`.
 - APK release firmato: `android/scripts/build_release.sh` (crea il keystore in
   `~/.android/registers-release.jks` la prima volta; `keystore.properties` resta fuori da git).
 - Checklist manuale: `docs/testing-android.md`.
+- APK su GitHub: il workflow `.github/workflows/android-release.yml` compila e firma
+  l'APK a ogni tag `v*` (o su avvio manuale) e lo pubblica come release scaricabile.
+  Servono i secret del repo `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
