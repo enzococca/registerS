@@ -9,38 +9,43 @@ import UIKit
 final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureControllerDelegate {
     @Published private(set) var enabled = false
     @Published private(set) var isPiPActive = false
-    static var isSystemWideSupported: Bool { AVCaptureSession().isMultitaskingCameraAccessSupported }
+    /// True where the camera keeps running while the app is not frontmost (iPad with multitasking
+    /// camera access); elsewhere the floating window would freeze, so it is not offered.
+    @Published private(set) var keepsRunningInBackground = AVCaptureSession().isMultitaskingCameraAccessSupported
 
     let session = AVCaptureSession()
     private var pipController: AVPictureInPictureController?
+    private weak var pipSourceView: UIView?
     private let pipVC = AVPictureInPictureVideoCallViewController()
-    private let pipLayer: AVCaptureVideoPreviewLayer
+    private weak var inlineHost: UIView?
     private let sessionQueue = DispatchQueue(label: "com.enzo.registers.camera")
 
-    /// Fills the PiP view controller and keeps the preview layer sized to its bounds.
-    private final class PiPContentView: UIView {
-        var previewLayer: AVCaptureVideoPreviewLayer? { didSet { if let l = previewLayer { layer.addSublayer(l); setNeedsLayout() } } }
-        override func layoutSubviews() { super.layoutSubviews(); previewLayer?.frame = bounds }
+    /// The single preview of `session`: a second `AVCaptureVideoPreviewLayer` on the same session
+    /// leaves the PiP window black, so this one view moves between the inline host on Home and the
+    /// PiP content view instead of each of them owning a layer.
+    private final class PreviewView: UIView {
+        override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+        var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
     }
-    private let pipContent = PiPContentView()
+    private let previewView = PreviewView()
 
     override init() {
-        pipLayer = AVCaptureVideoPreviewLayer(session: session)
         super.init()
-        pipLayer.videoGravity = .resizeAspectFill
+        previewView.backgroundColor = .black
+        previewView.previewLayer.session = session
+        previewView.previewLayer.videoGravity = .resizeAspectFill
         pipVC.preferredContentSize = CGSize(width: 180, height: 240)
         pipVC.view.backgroundColor = .black
-        pipContent.frame = pipVC.view.bounds
-        pipContent.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        pipContent.backgroundColor = .black
-        pipVC.view.addSubview(pipContent)
-        pipContent.previewLayer = pipLayer
+        move(previewView, into: pipVC.view)
+        for name in [AVCaptureSession.wasInterruptedNotification, AVCaptureSession.interruptionEndedNotification, AVCaptureSession.runtimeErrorNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(logSessionEvent(_:)), name: name, object: session)
+        }
     }
 
-    func makePreviewLayer() -> AVCaptureVideoPreviewLayer {
-        let l = AVCaptureVideoPreviewLayer(session: session)
-        l.videoGravity = .resizeAspectFill
-        return l
+    @objc private nonisolated func logSessionEvent(_ note: Notification) {
+        let reason = (note.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int).map(String.init) ?? "-"
+        let error = (note.userInfo?[AVCaptureSessionErrorKey] as? NSError)?.localizedDescription ?? "-"
+        DebugLog.append("camera", "\(note.name.rawValue) reason=\(reason) error=\(error)")
     }
 
     func start() throws {
@@ -53,32 +58,45 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
             throw NSError(domain: "Camera", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "Camera frontale non disponibile")])
         }
         session.addInput(input)
-        if session.isMultitaskingCameraAccessSupported { session.isMultitaskingCameraAccessEnabled = true }
+        let multitasking = session.isMultitaskingCameraAccessSupported
+        if multitasking { session.isMultitaskingCameraAccessEnabled = true }
         session.commitConfiguration()
+        keepsRunningInBackground = multitasking
         let audio = AVAudioSession.sharedInstance()
         try? audio.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .allowBluetooth, .defaultToSpeaker])
         try? audio.setActive(true)
         sessionQueue.async { [session] in session.startRunning() }
         enabled = true
+        DebugLog.append("camera", "started multitasking=\(multitasking)")
     }
 
-    /// Attach PiP to a source view that is on screen (called by CameraPreview).
-    func attachPiP(sourceView: UIView) {
+    /// Host the preview inline on Home; also the view PiP animates from (called by CameraPreview).
+    func attachInline(host: UIView) {
+        inlineHost = host
+        if !isPiPActive { move(previewView, into: host) }
+        if host.window != nil { attachPiP(sourceView: host) }
+    }
+
+    private func attachPiP(sourceView: UIView) {
         guard AVPictureInPictureController.isPictureInPictureSupported() else { return }
-        if pipController != nil { return }
+        if pipController != nil, pipSourceView === sourceView { return }
+        pipController?.stopPictureInPicture()
         let source = AVPictureInPictureController.ContentSource(activeVideoCallSourceView: sourceView, contentViewController: pipVC)
         let pip = AVPictureInPictureController(contentSource: source)
         pip.delegate = self
         // Without multitasking camera access (iPhone without Apple's entitlement) the camera stops in the
         // background and the floating window would be black, so only float where the camera keeps running.
-        pip.canStartPictureInPictureAutomaticallyFromInline = session.isMultitaskingCameraAccessSupported
+        pip.canStartPictureInPictureAutomaticallyFromInline = keepsRunningInBackground
         pipController = pip
+        pipSourceView = sourceView
     }
 
-    func detachPiP() { pipController?.stopPictureInPicture(); pipController = nil }
+    func detachPiP() { pipController?.stopPictureInPicture(); pipController = nil; pipSourceView = nil }
 
     func stop() {
         detachPiP()
+        move(previewView, into: pipVC.view)
+        inlineHost = nil
         sessionQueue.async { [session] in
             session.stopRunning()
             session.beginConfiguration()
@@ -88,18 +106,46 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
         enabled = false
     }
 
-    func layoutPiPLayer() { pipContent.frame = pipVC.view.bounds; pipContent.setNeedsLayout(); pipContent.layoutIfNeeded() }
+    /// Pin the preview to whichever container currently shows it, so it fills the inline
+    /// frame on Home and the floating window in PiP without any frame math.
+    private func move(_ view: UIView, into parent: UIView) {
+        guard view.superview !== parent else { return }
+        view.removeFromSuperview()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        parent.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.leadingAnchor.constraint(equalTo: parent.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: parent.trailingAnchor),
+            view.topAnchor.constraint(equalTo: parent.topAnchor),
+            view.bottomAnchor.constraint(equalTo: parent.bottomAnchor),
+        ])
+    }
 
+    private func showInline() { if let host = inlineHost { move(previewView, into: host) } }
+
+    /// Synchronous on purpose: AVKit takes the content view right after this call, so the preview
+    /// has to be inside it already or the floating window shows the empty black content view.
     nonisolated func pictureInPictureControllerWillStartPictureInPicture(_ c: AVPictureInPictureController) {
-        Task { @MainActor in self.layoutPiPLayer() }
+        MainActor.assumeIsolated {
+            move(previewView, into: pipVC.view)
+            pipVC.view.layoutIfNeeded()
+            DebugLog.append("camera", "pip will start")
+        }
     }
     nonisolated func pictureInPictureControllerDidStartPictureInPicture(_ c: AVPictureInPictureController) {
-        Task { @MainActor in self.isPiPActive = true; self.layoutPiPLayer() }
+        Task { @MainActor in self.isPiPActive = true }
     }
     nonisolated func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) {
-        Task { @MainActor in self.isPiPActive = false }
+        Task { @MainActor in self.isPiPActive = false; self.showInline() }
     }
     nonisolated func pictureInPictureController(_ c: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
-        Task { @MainActor in self.isPiPActive = false }
+        Task { @MainActor in
+            self.isPiPActive = false
+            self.showInline()
+            DebugLog.append("camera", "pip failed: \(error.localizedDescription)")
+        }
+    }
+    nonisolated func pictureInPictureController(_ c: AVPictureInPictureController, restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completion: @escaping (Bool) -> Void) {
+        Task { @MainActor in self.showInline(); completion(true) }
     }
 }

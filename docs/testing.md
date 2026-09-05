@@ -6,8 +6,8 @@ Run on iPhone and iPad after each TestFlight build.
 2. Landscape: rotate before REC; the recording is landscape.
 3. Rotate mid-recording: content stays upright, letterboxed into the initial canvas.
 4. Microfono ON: speak while recording; export and check the voice is present and in sync (offset from `<name>.json`).
-5. Camera frontale ON (iPad): leave the app → floating window stays on screen and appears in the recording.
-6. Camera frontale ON (iPhone without entitlement): note is shown; window freezes when backgrounded (expected).
+5. Camera frontale ON (iPad): leave the app → floating window stays on screen, shows a *live* image (not black) and appears in the recording; come back to the app → the preview is inline again.
+6. Camera frontale ON (iPhone without entitlement): note is shown; no floating window when backgrounded (expected).
 7. Stop from the app: return to RegisterS → STOP button → "Video salvato in RegisterS" → file listed.
 8. Editor: open a recording, mark "Inizio qui"/"Fine qui", Rimuovi twice, playback skips both ranges, Annulla restores.
 9. Export each quality (Originale / Media / Piccola): durations match "Durata finale"; sizes decrease.

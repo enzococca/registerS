@@ -1,25 +1,27 @@
 import SwiftUI
 import AVFoundation
 
-/// Inline camera preview on the Home screen; also the PiP source view.
+/// Inline camera preview on the Home screen; also the view the PiP window animates from.
 struct CameraPreview: UIViewRepresentable {
     let controller: CameraPiPController
 
-    func makeUIView(context: Context) -> PreviewHostView {
-        let v = PreviewHostView()
-        v.previewLayer = controller.makePreviewLayer()
-        v.layer.addSublayer(v.previewLayer!)
+    func makeUIView(context: Context) -> HostView {
+        let v = HostView()
+        v.controller = controller
         v.layer.cornerRadius = 14
         v.layer.masksToBounds = true
         v.backgroundColor = .black
-        controller.attachPiP(sourceView: v)
+        controller.attachInline(host: v)
         return v
     }
-    func updateUIView(_ uiView: PreviewHostView, context: Context) {}
-    static func dismantleUIView(_ uiView: PreviewHostView, coordinator: ()) {}
+    func updateUIView(_ uiView: HostView, context: Context) {}
 
-    final class PreviewHostView: UIView {
-        var previewLayer: AVCaptureVideoPreviewLayer?
-        override func layoutSubviews() { super.layoutSubviews(); previewLayer?.frame = bounds }
+    /// PiP needs a source view that is already in a window, so attach again once it is.
+    final class HostView: UIView {
+        weak var controller: CameraPiPController?
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil { controller?.attachInline(host: self) }
+        }
     }
 }

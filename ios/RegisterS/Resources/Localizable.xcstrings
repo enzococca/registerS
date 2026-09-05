@@ -481,12 +481,12 @@
         }
       }
     },
-    "Su questo iPhone la camera compare nel video solo mentre RegisterS è aperta.": {
+    "Su questo dispositivo la camera compare nel video solo mentre RegisterS è aperta.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On this iPhone the camera appears in the video only while RegisterS is open."
+            "value": "On this device the camera appears in the video only while RegisterS is open."
           }
         }
       }

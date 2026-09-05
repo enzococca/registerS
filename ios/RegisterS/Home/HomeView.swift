@@ -48,8 +48,8 @@ struct HomeView: View {
                 VStack(spacing: 10) { chips }
             }
             .disabled(vm.isRecording)
-            if vm.camera.enabled && !CameraPiPController.isSystemWideSupported {
-                Text(String(localized: "Su questo iPhone la camera compare nel video solo mentre RegisterS è aperta."))
+            if vm.camera.enabled && !vm.camera.keepsRunningInBackground {
+                Text(String(localized: "Su questo dispositivo la camera compare nel video solo mentre RegisterS è aperta."))
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.horizontal)
             }
         }
