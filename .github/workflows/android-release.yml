@@ -46,16 +46,10 @@ jobs:
           [ "${GITHUB_REF_TYPE}" = "tag" ] || VERSION="dev-${GITHUB_RUN_NUMBER}"
           cp app/build/outputs/apk/release/app-release.apk "RegisterS-${VERSION}.apk"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "path=android/RegisterS-${VERSION}.apk" >> "$GITHUB_OUTPUT"
 
       - name: Clean up signing material
         if: always()
         run: rm -f keystore.jks keystore.properties
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: RegisterS-${{ steps.apk.outputs.version }}
-          path: ${{ steps.apk.outputs.path }}
 
       - name: Publish release
         env:
