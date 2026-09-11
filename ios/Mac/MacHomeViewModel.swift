@@ -22,6 +22,7 @@ final class MacHomeViewModel: ObservableObject {
         micEnabled = UserDefaults.standard.bool(forKey: "micEnabled")
         store.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
         store.reload()
+        recorder.onStoppedBySystem = { [weak self] url in self?.recordingEndedBySystem(url) }
         #if DEBUG
         // Debug hook: `-autoRecord <seconds>` starts a recording 2 s after launch and stops it after <seconds>.
         if let i = CommandLine.arguments.firstIndex(of: "-autoRecord"), i + 1 < CommandLine.arguments.count,
@@ -82,6 +83,15 @@ final class MacHomeViewModel: ObservableObject {
             store.reload()
             isBusy = false
         }
+    }
+
+    /// macOS ended the capture by itself: go back to idle and list the file instead of erroring on Stop.
+    private func recordingEndedBySystem(_ url: URL) {
+        timer?.cancel(); timer = nil
+        isRecording = false
+        store.reload()
+        lastError = String(localized: "macOS ha interrotto la registrazione. Il video fino a quel momento è salvato.")
+        DebugLog.append("mac", "file ready (stopped by system) \(url.path)")
     }
 
     func openScreenRecordingSettings() {
