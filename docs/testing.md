@@ -7,9 +7,9 @@ Run on iPhone and iPad after each TestFlight build.
 3. Rotate mid-recording: content stays upright, letterboxed into the initial canvas.
 4. Microfono ON: speak while recording; export and check the voice is present and in sync (offset from `<name>.json`).
 5. Camera frontale ON (iPad): leave the app → floating window stays on screen, shows a *live* image (not black) and appears in the recording; come back to the app → the preview is inline again.
-6. Camera frontale ON (iPhone without entitlement): note is shown; no floating window when backgrounded (expected).
+6. Camera frontale ON (iPhone, iOS 18+): same as iPad thanks to the `voip` background mode — floating window with a live image. With REC running the window floats immediately, also when RegisterS is only covered by another window (iPadOS windowed multitasking).
 7. Stop from the app: return to RegisterS → STOP button → "Video salvato in RegisterS" → file listed.
-8. Editor: open a recording, mark "Inizio qui"/"Fine qui", Rimuovi twice, playback skips both ranges, Annulla restores.
+8. Editor: open a recording, mark "Inizio qui"/"Fine qui", Rimuovi twice, playback skips both ranges, Annulla restores. Both removed ranges are hatched on the timeline; dragging a selection handle shows the frame under it; play from the video's own controls skips the removed ranges too.
 9. Export each quality (Originale / Media / Piccola): durations match "Durata finale"; sizes decrease.
 10. Salva in Foto → video in Photos; Condividi → share sheet works.
 11. Comprimi from the list context menu on an untouched recording.

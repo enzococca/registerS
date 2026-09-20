@@ -58,6 +58,8 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
     private weak var inlineHost: UIView?
     private var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
     private var rotationObserver: NSKeyValueObservation?
+    private var possibleObserver: NSKeyValueObservation?
+    private var wantsFloating = false
     private let sessionQueue = DispatchQueue(label: "com.enzo.registers.camera")
 
     /// The single preview of `session`: a second `AVCaptureVideoPreviewLayer` on the same session
@@ -156,11 +158,35 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
         pip.canStartPictureInPictureAutomaticallyFromInline = keepsRunningInBackground
         pipController = pip
         pipSourceView = sourceView
+        possibleObserver = pip.observe(\.isPictureInPicturePossible, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor in self?.startFloatingIfWanted() }
+        }
+        startFloatingIfWanted()
     }
 
-    func detachPiP() { pipController?.stopPictureInPicture(); pipController = nil; pipSourceView = nil }
+    func detachPiP() {
+        possibleObserver?.invalidate(); possibleObserver = nil
+        pipController?.stopPictureInPicture(); pipController = nil; pipSourceView = nil
+    }
+
+    /// Float the camera now (a recording started) instead of waiting for the app to be backgrounded:
+    /// with windowed multitasking another app can cover RegisterS without backgrounding it, and the
+    /// automatic start from inline never fires, so the camera would just disappear from the video.
+    func showFloating() { wantsFloating = true; startFloatingIfWanted() }
+
+    func hideFloating() {
+        wantsFloating = false
+        if pipController?.isPictureInPictureActive == true { pipController?.stopPictureInPicture() }
+    }
+
+    private func startFloatingIfWanted() {
+        guard wantsFloating, enabled, keepsRunningInBackground, let pip = pipController, !pip.isPictureInPictureActive else { return }
+        DebugLog.append("camera", "pip start requested possible=\(pip.isPictureInPicturePossible)")
+        if pip.isPictureInPicturePossible { pip.startPictureInPicture() } // else retried by possibleObserver
+    }
 
     func stop() {
+        wantsFloating = false
         detachPiP()
         rotationObserver?.invalidate()
         rotationObserver = nil
@@ -203,10 +229,10 @@ final class CameraPiPController: NSObject, ObservableObject, AVPictureInPictureC
         }
     }
     nonisolated func pictureInPictureControllerDidStartPictureInPicture(_ c: AVPictureInPictureController) {
-        Task { @MainActor in self.isPiPActive = true }
+        Task { @MainActor in self.isPiPActive = true; DebugLog.append("camera", "pip started") }
     }
     nonisolated func pictureInPictureControllerDidStopPictureInPicture(_ c: AVPictureInPictureController) {
-        Task { @MainActor in self.isPiPActive = false; self.showInline() }
+        Task { @MainActor in self.isPiPActive = false; self.showInline(); DebugLog.append("camera", "pip stopped") }
     }
     nonisolated func pictureInPictureController(_ c: AVPictureInPictureController, failedToStartPictureInPictureWithError error: Error) {
         Task { @MainActor in

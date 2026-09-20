@@ -42,6 +42,7 @@ struct HomeView: View {
                 if vm.camera.enabled {
                     CameraPreview(controller: vm.camera)
                         .frame(width: vm.camera.inlineSize.width, height: vm.camera.inlineSize.height)
+                        .overlay { if vm.camera.isPiPActive { Image(systemName: "pip.exit").font(.title2).foregroundStyle(.white.opacity(0.7)) } }
                 }
             }
             Text(vm.isRecording ? String(localized: "Registrazione in corso…") : String(localized: "Tocca per registrare lo schermo"))

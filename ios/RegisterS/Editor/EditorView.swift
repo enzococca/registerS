@@ -46,7 +46,7 @@ struct EditorView: View {
                 Button { vm.undo() } label: { Label(String(localized: "Annulla"), systemImage: "arrow.uturn.backward") }
                     .buttonStyle(.bordered).disabled(!vm.canUndo)
                 Spacer()
-                Button { vm.player.pause(); vm.isPlaying = false; showExport = true } label: { Label(String(localized: "Esporta"), systemImage: "square.and.arrow.up") }
+                Button { vm.player.pause(); showExport = true } label: { Label(String(localized: "Esporta"), systemImage: "square.and.arrow.up") }
                     .buttonStyle(.borderedProminent)
                     .disabled(vm.model.kept.isEmpty)
             }

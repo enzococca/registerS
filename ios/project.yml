@@ -35,7 +35,7 @@ targets:
         NSMicrophoneUsageDescription: "Il microfono serve per registrare la tua voce insieme allo schermo."
         NSCameraUsageDescription: "La camera frontale serve per mostrare la tua faccia in una finestrella durante la registrazione."
         NSPhotoLibraryAddUsageDescription: "Per salvare i video registrati nella libreria Foto."
-        UIBackgroundModes: [audio]
+        UIBackgroundModes: [audio, voip] # voip: since iOS 18 it lets the camera keep running behind the PiP window on iPhone too
         CFBundleLocalizations: [it, en]
         ITSAppUsesNonExemptEncryption: false
     entitlements:

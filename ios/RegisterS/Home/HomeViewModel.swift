@@ -20,6 +20,10 @@ final class HomeViewModel: ObservableObject {
         for o in [broadcast.objectWillChange.eraseToAnyPublisher(), store.objectWillChange.eraseToAnyPublisher(), camera.objectWillChange.eraseToAnyPublisher()] {
             o.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
         }
+        // While recording the camera floats right away; once it ends it goes back inline.
+        broadcast.$isRecording.removeDuplicates().sink { [weak self] recording in
+            if recording { self?.camera.showFloating() } else { self?.camera.hideFloating() }
+        }.store(in: &bag)
         store.reload()
     }
 
@@ -44,7 +48,8 @@ final class HomeViewModel: ObservableObject {
         guard on else { camera.stop(); return }
         Task {
             guard await AVCaptureDevice.requestAccess(for: .video) else { cameraDenied = true; return }
-            do { try camera.start() } catch { broadcast.lastError = error.localizedDescription }
+            do { try camera.start(); if broadcast.isRecording { camera.showFloating() } }
+            catch { broadcast.lastError = error.localizedDescription }
         }
     }
 

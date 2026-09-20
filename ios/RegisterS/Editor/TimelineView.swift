@@ -17,6 +17,8 @@ struct TimelineView: View {
                 thumbnails(width: w)
                 Canvas { ctx, size in
                     for r in vm.model.mergedRemoved {
+                        // Work on a copy: a clip set on `ctx` itself would stay for the next ranges and hide them.
+                        var ctx = ctx
                         let rect = CGRect(x: x(r.start), y: 0, width: x(r.end) - x(r.start), height: size.height)
                         ctx.fill(Path(rect), with: .color(.black.opacity(0.6)))
                         var hatch = Path()
@@ -26,7 +28,6 @@ struct TimelineView: View {
                         }
                         ctx.clip(to: Path(rect))
                         ctx.stroke(hatch, with: .color(.white.opacity(0.35)), lineWidth: 1)
-                        ctx.clipToLayer(opacity: 1) { _ in }
                     }
                 }
                 Canvas { ctx, size in
@@ -55,8 +56,8 @@ struct TimelineView: View {
                         }
                         let t = time(v.location.x)
                         switch dragMode {
-                        case .start: vm.selection.start = min(max(0, t), vm.selection.end - 0.2)
-                        case .end: vm.selection.end = max(min(d, t), vm.selection.start + 0.2)
+                        case .start: vm.selection.start = min(max(0, t), vm.selection.end - 0.2); vm.previewCut(at: vm.selection.start)
+                        case .end: vm.selection.end = max(min(d, t), vm.selection.start + 0.2); vm.previewCut(at: vm.selection.end)
                         case .scrub: vm.seek(t)
                         case nil: break
                         }

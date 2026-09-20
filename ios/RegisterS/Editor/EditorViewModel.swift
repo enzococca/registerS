@@ -15,6 +15,9 @@ final class EditorViewModel: ObservableObject {
     let player = AVPlayer()
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
+    private var statusObserver: NSKeyValueObservation?
+    private var seekTarget: Double?
+    private var isSeeking = false
     var duration: Double { model.duration }
     var canUndo: Bool { model.canUndo }
 
@@ -46,6 +49,13 @@ final class EditorViewModel: ObservableObject {
                 Task { @MainActor in self?.tick(t.seconds) }
             }
         }
+        if statusObserver == nil {
+            // The video view has its own play button: follow the player, so cuts are skipped from there too.
+            statusObserver = player.observe(\.timeControlStatus, options: [.new]) { [weak self] p, _ in
+                let playing = p.timeControlStatus != .paused
+                Task { @MainActor in self?.isPlaying = playing }
+            }
+        }
         if endObserver == nil {
             endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in self?.isPlaying = false }
@@ -70,8 +80,9 @@ final class EditorViewModel: ObservableObject {
     }
 
     private func tick(_ t: Double) {
+        guard !isSeeking else { return } // the playhead already shows the seek target
         currentTime = t
-        guard isPlaying, model.isRemoved(t) else { return }
+        guard player.timeControlStatus != .paused, model.isRemoved(t) else { return }
         if let next = model.nextKeptStart(after: t) { seek(next) }
         else { player.pause(); isPlaying = false; seek(model.duration) }
     }
@@ -86,7 +97,25 @@ final class EditorViewModel: ObservableObject {
     func seek(_ t: Double) {
         let c = min(max(0, t), duration)
         currentTime = c
-        player.seek(to: CMTime(seconds: c, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+        seekTarget = c
+        if !isSeeking { chaseSeek() }
+    }
+
+    /// One precise seek at a time: while dragging, requests arrive faster than the player lands them,
+    /// so only the latest target is chased once the seek in flight completes.
+    private func chaseSeek() {
+        guard let target = seekTarget else { isSeeking = false; return }
+        seekTarget = nil
+        isSeeking = true
+        player.seek(to: CMTime(seconds: target, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+            Task { @MainActor in self?.chaseSeek() }
+        }
+    }
+
+    /// Show the frame under a selection handle while it is dragged, so the cut point is visible.
+    func previewCut(at t: Double) {
+        if isPlaying { player.pause() }
+        seek(t)
     }
 
     func markSelectionStart() {
@@ -110,6 +139,7 @@ final class EditorViewModel: ObservableObject {
 
     deinit {
         if let timeObserver { player.removeTimeObserver(timeObserver) }
+        statusObserver?.invalidate()
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
     }
 }
