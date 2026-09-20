@@ -64,3 +64,4 @@ Unit tests: `./gradlew testDebugUnitTest` (EditModel, ExportPreset, AudioMixer, 
 ## Localisation
 
 - [ ] Device in Italian: all strings Italian. Device in English: English.
+- "Mostra tocchi" chip: opens the explanation, then Developer options (or About phone when they are still hidden); back in the app the chip is selected once the system "Show taps" is on, and the taps are visible in the recording.

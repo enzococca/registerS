@@ -17,8 +17,8 @@ final class ScreenRecorderMac: NSObject, SCStreamDelegate, SCRecordingOutputDele
         }
     }
 
-    /// Window number of the floating camera panel: kept in the capture even though our app is excluded.
-    var cameraWindowNumber: Int?
+    /// Our own windows that stay in the capture even though the app is excluded (camera panel, click dot).
+    var keptWindowNumbers: [Int] = []
     private var stream: SCStream?
     private var output: SCRecordingOutput?
     private(set) var currentURL: URL?
@@ -38,9 +38,9 @@ final class ScreenRecorderMac: NSObject, SCStreamDelegate, SCRecordingOutputDele
         }
         guard let display = content.displays.first(where: { $0.displayID == CGMainDisplayID() }) ?? content.displays.first else { throw Failure.noDisplay }
         let me = content.applications.first { $0.processID == ProcessInfo.processInfo.processIdentifier }
-        let cameraWindows = content.windows.filter { cameraWindowNumber != nil && Int($0.windowID) == cameraWindowNumber }
+        let keptWindows = content.windows.filter { keptWindowNumbers.contains(Int($0.windowID)) }
         let filter: SCContentFilter
-        if let me { filter = SCContentFilter(display: display, excludingApplications: [me], exceptingWindows: cameraWindows) }
+        if let me { filter = SCContentFilter(display: display, excludingApplications: [me], exceptingWindows: keptWindows) }
         else { filter = SCContentFilter(display: display, excludingWindows: []) }
 
         let cfg = SCStreamConfiguration()
@@ -68,7 +68,7 @@ final class ScreenRecorderMac: NSObject, SCStreamDelegate, SCRecordingOutputDele
         try await s.startCapture()
         stream = s; output = out; currentURL = url; startedAt = Date()
         observeSystemEvents()
-        DebugLog.append("mac", "started \(cfg.width)x\(cfg.height) mic=\(micEnabled) url=\(url.lastPathComponent)")
+        DebugLog.append("mac", "started \(cfg.width)x\(cfg.height) mic=\(micEnabled) kept=\(keptWindows.count)/\(keptWindowNumbers.count) url=\(url.lastPathComponent)")
     }
 
     func stop() async throws -> URL {

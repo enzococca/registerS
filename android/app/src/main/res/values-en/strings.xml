@@ -40,4 +40,8 @@
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="ok">OK</string>
+    <string name="show_taps">Show taps</string>
+    <string name="open_settings">Open settings</string>
+    <string name="show_taps_how">Android draws a dot where you touch, and the dot ends up in the video. It can only be turned on here: Developer options → Input section → \'Show taps\'. When you are done recording you can turn it off in the same place.</string>
+    <string name="show_taps_enable_dev">The touch dot lives in Developer options, which are still hidden on this phone. In \'About phone\' tap \'Build number\' 7 times, then come back and tap \'Show taps\' again.</string>
 </resources>

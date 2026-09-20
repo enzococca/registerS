@@ -43,6 +43,7 @@ struct MacHomeView: View {
                            isOn: Binding(get: { vm.micEnabled }, set: { vm.setMic($0) }))
                 ToggleChip(title: String(localized: "Camera frontale"), systemImage: "person.crop.circle",
                            isOn: Binding(get: { vm.cameraEnabled }, set: { vm.setCamera($0) }))
+                ToggleChip(title: String(localized: "Evidenzia clic"), systemImage: "cursorarrow.click.2", isOn: $vm.clicksEnabled)
             }
             .disabled(vm.isRecording)
         }

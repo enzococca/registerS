@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.VideocamOff
 import androidx.compose.material3.AlertDialog
@@ -73,6 +74,19 @@ private fun Context.openOverlaySettings() {
     startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
+// Android only draws touch dots itself ("Show taps", a developer option): apps can neither see touches that land
+// in other apps nor flip that private system setting, so the chip reads its state and sends the user there.
+private fun Context.showTapsOn() = Settings.System.getInt(contentResolver, "show_touches", 0) == 1
+
+private fun Context.developerOptionsOn() =
+    Settings.Global.getInt(contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+
+private fun Context.openShowTapsSettings() {
+    val action = if (developerOptionsOn()) Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS else Settings.ACTION_DEVICE_INFO_SETTINGS
+    runCatching { startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        .onFailure { runCatching { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+}
+
 @Composable
 fun HomeScreen(vm: HomeViewModel, onOpen: (RecordingFile) -> Unit) {
     val context = LocalContext.current
@@ -84,13 +98,15 @@ fun HomeScreen(vm: HomeViewModel, onOpen: (RecordingFile) -> Unit) {
     val lastError by RecordingState.lastError.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var showLowSpace by remember { mutableStateOf(false) }
+    var showTaps by remember { mutableStateOf(context.showTapsOn()) }
+    var showTapsHelp by remember { mutableStateOf(false) }
 
     val micDenied = stringResource(R.string.mic_denied)
     val cameraDenied = stringResource(R.string.camera_denied)
     val overlayNeeded = stringResource(R.string.overlay_needed)
     fun toast(msg: String) { scope.launch { snackbar.showSnackbar(msg) } }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.reload() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.reload(); showTaps = context.showTapsOn() }
     LaunchedEffect(lastError) {
         lastError?.let { snackbar.showSnackbar(it); RecordingState.clearError() }
     }
@@ -179,6 +195,14 @@ fun HomeScreen(vm: HomeViewModel, onOpen: (RecordingFile) -> Unit) {
                     leadingIcon = { Icon(if (cameraEnabled) Icons.Default.Videocam else Icons.Default.VideocamOff, null, Modifier.size(FilterChipDefaults.IconSize)) },
                 )
             }
+            Spacer(Modifier.height(8.dp))
+            FilterChip(
+                selected = showTaps,
+                onClick = { showTapsHelp = true },
+                enabled = !isRecording,
+                label = { Text(stringResource(R.string.show_taps)) },
+                leadingIcon = { Icon(Icons.Default.TouchApp, null, Modifier.size(FilterChipDefaults.IconSize)) },
+            )
             Spacer(Modifier.height(20.dp))
             HorizontalDivider()
             if (recordings.isEmpty()) {
@@ -204,6 +228,16 @@ fun HomeScreen(vm: HomeViewModel, onOpen: (RecordingFile) -> Unit) {
                 }
             }
         }
+    }
+
+    if (showTapsHelp) {
+        AlertDialog(
+            onDismissRequest = { showTapsHelp = false },
+            confirmButton = { TextButton(onClick = { showTapsHelp = false; context.openShowTapsSettings() }) { Text(stringResource(R.string.open_settings)) } },
+            dismissButton = { TextButton(onClick = { showTapsHelp = false }) { Text(stringResource(R.string.close)) } },
+            title = { Text(stringResource(R.string.show_taps)) },
+            text = { Text(stringResource(if (context.developerOptionsOn()) R.string.show_taps_how else R.string.show_taps_enable_dev)) },
+        )
     }
 
     if (showLowSpace) {

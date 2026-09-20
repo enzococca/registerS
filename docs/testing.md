@@ -14,3 +14,5 @@ Run on iPhone and iPad after each TestFlight build.
 10. Salva in Foto → video in Photos; Condividi → share sheet works.
 11. Comprimi from the list context menu on an untouched recording.
 12. Low storage (< 500 MB): REC shows the alert.
+13. Editor → Pallino: tap the video at two different moments → yellow dots appear (and as ticks on the timeline); Annulla removes the last one; export → dots are in the video at the right moment, also after a cut before them; a dot inside a removed part is not exported.
+14. Mac: "Evidenzia clic" ON → while recording a yellow dot follows the mouse and pulses on click, and it is in the video; it disappears when the recording stops.

@@ -43,6 +43,40 @@ final class ExporterTests: XCTestCase {
         XCTAssertEqual(size, CGSize(width: 1280, height: 720))
     }
 
+    // MARK: - yellow dots
+
+    /// RGB (0…1) of the pixel at a 0…1 position (top-left origin) of the frame at `time`.
+    static func pixel(of url: URL, at time: Double, x: Double, y: Double) async throws -> (r: Double, g: Double, b: Double) {
+        let gen = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        gen.requestedTimeToleranceBefore = .zero; gen.requestedTimeToleranceAfter = .zero
+        let cg = try await gen.image(at: CMTime(seconds: time, preferredTimescale: 600)).image
+        var px = [UInt8](repeating: 0, count: 4)
+        let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        // Draw the image shifted so that the wanted pixel lands on the 1×1 context (CoreGraphics y grows upwards).
+        let w = Double(cg.width), h = Double(cg.height)
+        ctx.draw(cg, in: CGRect(x: -(x * w).rounded(.down), y: -((1 - y) * h).rounded(.down), width: w, height: h))
+        return (Double(px[0]) / 255, Double(px[1]) / 255, Double(px[2]) / 255)
+    }
+
+    func testMarksAreBurnedInAndFollowTheCuts() async throws {
+        let file = RecordingFile(url: srcURL)
+        // Kept: 0–1 s and 2–3 s. One dot in the second piece (source 2.2 s → export 1.2 s), one inside the removed second.
+        let marks = [TapMark(time: 2.2, x: 0.5, y: 0.25), TapMark(time: 1.5, x: 0.25, y: 0.75)]
+        let out = try await Exporter(file: file, kept: [TimeRange(start: 0, end: 1), TimeRange(start: 2, end: 3)], marks: marks, preset: .original).run()
+        let dot = try await Self.pixel(of: out, at: 1.6, x: 0.5, y: 0.25)
+        XCTAssertGreaterThan(dot.r - dot.b, 0.25, "no yellow dot where it was placed: \(dot)")
+        XCTAssertGreaterThan(dot.g - dot.b, 0.15, "no yellow dot where it was placed: \(dot)")
+        let mirrored = try await Self.pixel(of: out, at: 1.6, x: 0.5, y: 0.75)
+        XCTAssertLessThan(abs(mirrored.r - mirrored.b), 0.08, "dot drawn upside down: \(mirrored)")
+        let before = try await Self.pixel(of: out, at: 0.9, x: 0.5, y: 0.25)
+        XCTAssertLessThan(abs(before.r - before.b), 0.08, "dot visible before its time: \(before)")
+        for t in [0.6, 1.6] {
+            let cut = try await Self.pixel(of: out, at: t, x: 0.25, y: 0.75)
+            XCTAssertLessThan(abs(cut.r - cut.b), 0.08, "the dot of the removed part was exported at \(t) s: \(cut)")
+        }
+    }
+
     // MARK: - audio level
 
     static func rms(of url: URL) async throws -> Double {

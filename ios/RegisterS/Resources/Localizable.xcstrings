@@ -1,6 +1,36 @@
 {
   "sourceLanguage": "it",
   "strings": {
+    "Pallino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dot"
+          }
+        }
+      }
+    },
+    "Tocca il video nel punto da evidenziare con il pallino giallo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the video where you want the yellow dot."
+          }
+        }
+      }
+    },
+    "Evidenzia clic": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight clicks"
+          }
+        }
+      }
+    },
     "macOS ha interrotto la registrazione. Il video fino a quel momento è salvato.": {
       "localizations": {
         "en": {

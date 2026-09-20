@@ -41,4 +41,8 @@
     <string name="play">Riproduci</string>
     <string name="pause">Pausa</string>
     <string name="ok">OK</string>
+    <string name="show_taps">Mostra tocchi</string>
+    <string name="open_settings">Apri impostazioni</string>
+    <string name="show_taps_how">Android disegna un pallino dove tocchi, e il pallino finisce nel video. Si attiva solo da qui: Opzioni sviluppatore → sezione Input → \'Mostra tocchi\'. Quando hai finito di registrare puoi spegnerlo dallo stesso punto.</string>
+    <string name="show_taps_enable_dev">Il pallino dei tocchi è nelle Opzioni sviluppatore, che su questo telefono sono ancora nascoste. In \'Info sul telefono\' tocca 7 volte \'Numero build\', poi torna qui e tocca di nuovo \'Mostra tocchi\'.</string>
 </resources>

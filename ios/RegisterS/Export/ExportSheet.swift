@@ -4,6 +4,7 @@ struct ExportSheet: View {
     let file: RecordingFile
     /// nil = whole recording (plain compression).
     let kept: [TimeRange]?
+    var marks: [TapMark] = []
     @ObservedObject var store: RecordingStore
     @Environment(\.dismiss) private var dismiss
 
@@ -110,7 +111,7 @@ struct ExportSheet: View {
     }
 
     private func start() {
-        let ex = Exporter(file: file, kept: segments, preset: preset)
+        let ex = Exporter(file: file, kept: segments, marks: marks, preset: preset)
         exporter = ex
         phase = .exporting(0)
         Task {

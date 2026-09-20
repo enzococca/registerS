@@ -4,13 +4,14 @@ import AVFoundation
 final class Exporter {
     private let file: RecordingFile
     private let kept: [TimeRange]
+    private let marks: [TapMark]
     private let preset: ExportPreset
     private var cancelled = false
     private var continuation: AsyncStream<Double>.Continuation?
     let progress: AsyncStream<Double>
 
-    init(file: RecordingFile, kept: [TimeRange], preset: ExportPreset) {
-        self.file = file; self.kept = kept; self.preset = preset
+    init(file: RecordingFile, kept: [TimeRange], marks: [TapMark] = [], preset: ExportPreset) {
+        self.file = file; self.kept = kept; self.marks = marks; self.preset = preset
         var c: AsyncStream<Double>.Continuation?
         progress = AsyncStream { c = $0 }
         continuation = c
@@ -46,7 +47,15 @@ final class Exporter {
         vc.instructions = [instr]
         let vOut = AVAssetReaderVideoCompositionOutput(videoTracks: [vTrack], videoSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
         vOut.videoComposition = vc
-        vOut.alwaysCopiesSampleData = false
+        // Yellow dots: their times move with the cuts, and the ones that fell in a removed part are dropped.
+        let dots = marks.compactMap { m in kept.exportedTime(ofSource: m.time).map { (start: $0, mark: m) } }
+        vOut.alwaysCopiesSampleData = !dots.isEmpty // the dots are drawn on the frames themselves
+        let stamp: ((CMSampleBuffer) -> Void)? = dots.isEmpty ? nil : { sb in
+            guard let frame = CMSampleBufferGetImageBuffer(sb) else { return }
+            let t = CMSampleBufferGetPresentationTimeStamp(sb).seconds
+            let visible = dots.filter { TapMark.appearance(age: t - $0.start) != nil }.map { (mark: $0.mark, age: t - $0.start) }
+            if !visible.isEmpty { TapMarkRenderer.draw(visible, into: frame) }
+        }
         reader.add(vOut)
         let aTracks = try await comp.loadTracks(withMediaType: .audio)
         var aOut: AVAssetReaderAudioMixOutput?
@@ -80,7 +89,7 @@ final class Exporter {
         writer.startSession(atSourceTime: .zero)
 
         try await withThrowingTaskGroup(of: Void.self) { g in
-            g.addTask { try await self.pump(vOut, into: vIn, total: total, report: true) }
+            g.addTask { try await self.pump(vOut, into: vIn, total: total, report: true, process: stamp) }
             if let aOut, let aIn { g.addTask { try await self.pump(aOut, into: aIn, total: total, report: false) } }
             try await g.waitForAll()
         }
@@ -96,7 +105,8 @@ final class Exporter {
         return outURL
     }
 
-    private func pump(_ out: AVAssetReaderOutput, into input: AVAssetWriterInput, total: Double, report: Bool) async throws {
+    private func pump(_ out: AVAssetReaderOutput, into input: AVAssetWriterInput, total: Double, report: Bool,
+                      process: ((CMSampleBuffer) -> Void)? = nil) async throws {
         let q = DispatchQueue(label: "com.enzo.registers.export." + (report ? "video" : "audio"))
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             var done = false
@@ -108,6 +118,7 @@ final class Exporter {
                     if report, total > 0 {
                         continuation?.yield(min(0.99, CMSampleBufferGetPresentationTimeStamp(sb).seconds / total))
                     }
+                    process?(sb)
                     if !input.append(sb) {
                         done = true; input.markAsFinished()
                         c.resume(throwing: NSError(domain: "Export", code: 6, userInfo: [NSLocalizedDescriptionKey: String(localized: "Scrittura fallita")]))

@@ -39,6 +39,9 @@ struct TimelineView: View {
                         ctx.fill(Path(roundedRect: r, cornerRadius: 4), with: .color(.red))
                         ctx.fill(Path(CGRect(x: hx - 1, y: size.height * 0.35, width: 2, height: size.height * 0.3)), with: .color(.white))
                     }
+                    for m in vm.marks {
+                        ctx.fill(Path(ellipseIn: CGRect(x: x(m.time) - 4, y: 3, width: 8, height: 8)), with: .color(.yellow))
+                    }
                     ctx.fill(Path(CGRect(x: x(vm.currentTime) - 1, y: 0, width: 2, height: size.height)), with: .color(.white))
                 }
             }

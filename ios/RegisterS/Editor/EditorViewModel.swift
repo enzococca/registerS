@@ -12,6 +12,11 @@ final class EditorViewModel: ObservableObject {
     @Published var thumbnails: [PlatformImage] = []
     @Published var aspect: CGFloat = 9.0 / 16.0
     @Published var loadError: String?
+    /// Yellow dots placed by hand; while `isMarking` a tap on the video adds one at the current time.
+    @Published private(set) var marks: [TapMark] = []
+    @Published var isMarking = false
+    private enum Edit { case cut, mark }
+    private var history: [Edit] = [] // one undo stack for cuts and dots
     let player = AVPlayer()
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
@@ -19,7 +24,8 @@ final class EditorViewModel: ObservableObject {
     private var seekTarget: Double?
     private var isSeeking = false
     var duration: Double { model.duration }
-    var canUndo: Bool { model.canUndo }
+    var canUndo: Bool { !history.isEmpty }
+    var visibleMarks: [TapMark] { marks.filter { TapMark.appearance(age: currentTime - $0.time) != nil } }
 
     init(file: RecordingFile) { self.file = file; model = EditModel(duration: 0) }
 
@@ -127,15 +133,29 @@ final class EditorViewModel: ObservableObject {
         if selection.start > selection.end - 0.2 { selection.start = max(0, selection.end - 0.2) }
     }
 
+    func addMark(x: Double, y: Double) {
+        if isPlaying { player.pause() }
+        marks.append(TapMark(time: currentTime, x: min(max(x, 0), 1), y: min(max(y, 0), 1)))
+        history.append(.mark)
+    }
+
     func removeSelection() {
+        let before = model
         model.remove(selection)
+        if model != before { history.append(.cut) }
         let next = selection.end
         selection = TimeRange(start: next, end: min(duration, next + 5))
         if selection.duration < 0.2 { selection = TimeRange(start: 0, end: min(5, duration)) }
         seek(model.nextKeptStart(after: next) ?? next)
     }
 
-    func undo() { model.undo() }
+    func undo() {
+        switch history.popLast() {
+        case .cut: model.undo()
+        case .mark: _ = marks.popLast()
+        case nil: break
+        }
+    }
 
     deinit {
         if let timeObserver { player.removeTimeObserver(timeObserver) }
