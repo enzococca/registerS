@@ -1,7 +1,7 @@
 {
   "name": "registers",
   "productName": "RegisterS",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Registratore di schermo: un tasto, due interruttori, una lista di registrazioni.",
   "main": "./out/main/index.js",
   "author": "enzo cocca",

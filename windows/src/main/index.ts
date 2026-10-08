@@ -354,8 +354,13 @@ app.whenReady().then(() => {
     else shell.openPath(recordingsDir())
   })
   ipcMain.handle('disk:free', async () => {
-    const s = await statfs(recordingsDir())
-    return s.bavail * s.bsize
+    try {
+      const s = await statfs(recordingsDir())
+      return s.bavail * s.bsize
+    } catch {
+      // Shared/network folders (e.g. the Mac home in a Parallels VM) cannot be queried: do not block the recording.
+      return Number.MAX_SAFE_INTEGER
+    }
   })
   ipcMain.handle('mic:ask', async () => (process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone') : true))
   ipcMain.handle('sink:open', (_e, kind: SinkKind, base: string, ext: string) => openSink(kind, base, ext))
