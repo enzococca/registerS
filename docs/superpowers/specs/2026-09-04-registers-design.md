@@ -320,3 +320,38 @@ Native macOS 15+ target `RegisterSMac` in the same xcodegen project, same UX
   the website). Profiles `MAC_APP_DEVELOPMENT` / `MAC_APP_STORE` created by
   `provision.py`; the .pkg upload needs a Mac Installer Distribution
   certificate, created through the API if missing.
+
+## 11. Windows addendum (approved 2026-10-08)
+
+Electron app in `windows/` (TypeScript, React, electron-vite, electron-builder).
+Same UX: REC button, Microfono / Camera frontale toggles, "Evidenzia clic",
+list, editor with cuts and yellow dots, export. It also runs on macOS, which
+is how it is developed and smoke-tested; Windows is the shipping target.
+
+- **Recording**: `getDisplayMedia` of the primary screen, chosen by
+  `session.setDisplayMediaRequestHandler` with `audio: 'loopback'` (system
+  audio, Windows only). Mic via `getUserMedia`, mixed with the system audio in
+  Web Audio. `MediaRecorder` to MP4 (H.264 + AAC) when Chromium supports it,
+  otherwise WebM; chunks are appended to the file as they arrive, so a crash
+  keeps what was recorded. The app window is excluded from the capture
+  (`setContentProtection(true)` → `WDA_EXCLUDEFROMCAPTURE`); the camera window
+  and the click dot are not, so they end up in the video. While recording the
+  main window minimizes and a tray icon offers Stop.
+- **Camera window**: frameless, transparent, always-on-top, draggable,
+  mirrored, sizes Piccolo / Medio / Grande (saved).
+- **Click dot**: click-through transparent always-on-top window that follows
+  the cursor (60 Hz, main process) and pulses on mouse down (global hook via
+  `uiohook-napi`; without it the dot still follows the cursor).
+- **Storage**: `Videos\RegisterS` (recordings and exports, exports marked
+  `-export` as on the other platforms). "Salva in Foto" becomes "Mostra nella
+  cartella"; no share sheet on Windows.
+- **Editor / export**: the same edit model (TypeScript port, unit-tested) and
+  TapMark dots. Export re-renders the kept segments through a canvas at the
+  preset size and records it with `MediaRecorder` at the preset bitrate: it
+  takes as long as the final video (progress shown), needs no ffmpeg.
+- **Languages**: Italian base, English, by system locale.
+- **Distribution**: NSIS installer for x64 built by GitHub Actions on `win-v*`
+  tags (`.github/workflows/windows-release.yml`), published as its own GitHub
+  release (the Android `v*` release is untouched). Unsigned: the first launch shows the SmartScreen notice
+  ("Ulteriori informazioni → Esegui comunque"); documented in the README.
+- **Non-goals**: code signing, auto-update, Microsoft Store.

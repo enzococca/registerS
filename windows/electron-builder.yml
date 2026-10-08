@@ -1,0 +1,28 @@
+appId: com.enzo.registers
+productName: RegisterS
+directories:
+  buildResources: build
+files:
+  - '!src/*'
+  - '!tests/*'
+  - '!scripts/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json,vitest.config.ts}'
+asarUnpack:
+  - '**/node_modules/uiohook-napi/**'
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  executableName: RegisterS
+  icon: build/icon.ico
+nsis:
+  artifactName: RegisterS-Setup-${version}.${ext}
+  shortcutName: RegisterS
+  uninstallDisplayName: RegisterS
+  createDesktopShortcut: always
+mac:
+  target: [dir]
+  icon: build/icon.png
+npmRebuild: false
+publish: null
