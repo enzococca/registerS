@@ -29,14 +29,15 @@ Spec: `docs/superpowers/specs/2026-09-04-registers-design.md`.
   l'APK a ogni tag `v*` (o su avvio manuale) e lo pubblica come release scaricabile.
   Servono i secret del repo `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
-## Windows (`windows/`)
+## Windows e Linux (`windows/`)
 
 - App Electron (TypeScript + React, electron-vite). `cd windows && npm install`, poi `npm run dev` per
   provarla (gira anche su macOS), `npm test` per i test della logica condivisa.
 - Registrazioni ed export in `Video\RegisterS`.
-- Installer: il workflow `.github/workflows/windows-release.yml` lo compila a ogni tag `win-v*`
-  (o su avvio manuale) e lo pubblica come release scaricabile (`RegisterS-Setup-<versione>.exe`).
-  Non è firmato: al primo avvio Windows mostra "PC protetto da Windows" → *Ulteriori informazioni* →
+- Installer: il workflow `.github/workflows/desktop-release.yml` compila a ogni tag `desktop-v*`
+  (o su avvio manuale) l'installer Windows (`RegisterS-Setup-<versione>.exe`) e l'AppImage Linux
+  (`RegisterS-<versione>.AppImage`) e li pubblica nella stessa release.
+  L'installer Windows non è firmato: al primo avvio Windows mostra "PC protetto da Windows" → *Ulteriori informazioni* →
   *Esegui comunque*.
 - Prova automatica dell'intero flusso su una registrazione esistente:
   `npm run build && SMOKE_DIR=<cartella con videos/RegisterS/clip.mp4> npx electron scripts/smoke.cjs`.

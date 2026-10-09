@@ -1,3 +1,5 @@
+import type { AreaRect } from '@shared/types'
+
 /** MediaRecorder container: MP4 (H.264 + AAC) where Chromium can encode it, WebM otherwise. */
 export function pickRecorderType(): { mimeType: string; ext: 'mp4' | 'webm' } {
   const candidates = [
@@ -22,6 +24,39 @@ export function chunkWriter(sink: number): { push(blob: Blob): void; flush(): Pr
     },
     flush: () => chain
   }
+}
+
+/**
+ * Video track showing only `area` (fractions of the frame) of `track`. Frames are cropped as they are
+ * captured, not through a <video> element, so it keeps working while the window is minimized.
+ */
+export function cropTrack(track: MediaStreamTrack, area: AreaRect): MediaStreamTrack {
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const w = window as any
+  const processor = new w.MediaStreamTrackProcessor({ track })
+  const generator = new w.MediaStreamTrackGenerator({ kind: 'video' })
+  const even = (v: number): number => Math.max(2, Math.floor(v / 2) * 2)
+  // Drawn on an offscreen canvas: a frame that only carries a smaller visible rect is recorded black.
+  let canvas: OffscreenCanvas | null = null
+  const transform = new TransformStream({
+    transform(frame: VideoFrame, controller) {
+      const fw = frame.displayWidth
+      const fh = frame.displayHeight
+      const x = Math.min(Math.floor(area.x * fw), fw - 2)
+      const y = Math.min(Math.floor(area.y * fh), fh - 2)
+      const cw = even(Math.min(area.width * fw, fw - x))
+      const ch = even(Math.min(area.height * fh, fh - y))
+      if (!canvas || canvas.width !== cw || canvas.height !== ch) canvas = new OffscreenCanvas(cw, ch)
+      canvas.getContext('2d')!.drawImage(frame, x, y, cw, ch, 0, 0, cw, ch)
+      const cropped = new VideoFrame(canvas, { timestamp: frame.timestamp })
+      frame.close()
+      controller.enqueue(cropped)
+    }
+  })
+  processor.readable.pipeThrough(transform).pipeTo(generator.writable).catch(() => {
+    /* the source ended */
+  })
+  return generator as MediaStreamTrack
 }
 
 export function once(target: EventTarget, event: string): Promise<void> {

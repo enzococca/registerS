@@ -1,10 +1,11 @@
 {
   "name": "registers",
   "productName": "RegisterS",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Registratore di schermo: un tasto, due interruttori, una lista di registrazioni.",
   "main": "./out/main/index.js",
-  "author": "enzo cocca",
+  "author": { "name": "enzo cocca", "email": "enzo.ccc@gmail.com" },
+  "homepage": "https://github.com/enzococca/registerS",
   "private": true,
   "scripts": {
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
@@ -14,7 +15,7 @@
     "start": "electron-vite preview",
     "build": "npm run typecheck && electron-vite build",
     "test": "vitest run",
-    "dist": "npm run build && electron-builder --win --x64 --publish never",
+    "dist": "npm run build && electron-builder --publish never",
     "dist:dir": "npm run build && electron-builder --dir --publish never"
   },
   "dependencies": {

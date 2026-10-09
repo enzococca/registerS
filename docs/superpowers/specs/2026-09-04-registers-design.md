@@ -355,3 +355,19 @@ is how it is developed and smoke-tested; Windows is the shipping target.
   release (the Android `v*` release is untouched). Unsigned: the first launch shows the SmartScreen notice
   ("Ulteriori informazioni → Esegui comunque"); documented in the README.
 - **Non-goals**: code signing, auto-update, Microsoft Store.
+
+## 12. Desktop capture modes and Linux (approved 2026-10-09)
+
+Mac, Windows and Linux get a three-way choice above the toggles: **Schermo intero / Finestra / Area** (saved).
+
+- **Finestra**: REC opens a picker (Mac: list with app icon and title from `SCShareableContent`; Electron:
+  previews from `desktopCapturer`). Mac records with `SCContentFilter(desktopIndependentWindow:)`, Electron
+  passes the chosen source to the display-media handler. Camera window and click dot are separate windows and
+  are not in a single-window capture: a hint says so and the dot is not shown.
+- **Area**: REC shows a dimmed full-screen overlay on the main display; drag a rectangle (min 40 pt), Esc
+  cancels. Mac sets `SCStreamConfiguration.sourceRect`; Electron crops each captured frame on an
+  `OffscreenCanvas` inside a `MediaStreamTrackProcessor` → `MediaStreamTrackGenerator` pipeline (a frame that
+  only carries a smaller `visibleRect` is recorded black by MediaRecorder).
+- **Linux**: the Electron app packaged as an x64 AppImage by the same workflow (`desktop-release.yml`, tags
+  `desktop-v*`), published in the same release as the Windows installer. No system-audio loopback and no
+  click pulse there (Windows-only), the dot still follows the cursor.

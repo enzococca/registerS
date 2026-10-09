@@ -1,6 +1,76 @@
 {
   "sourceLanguage": "it",
   "strings": {
+    "Schermo intero": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full screen"
+          }
+        }
+      }
+    },
+    "Finestra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window"
+          }
+        }
+      }
+    },
+    "Area": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area"
+          }
+        }
+      }
+    },
+    "Scegli la finestra da registrare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the window to record"
+          }
+        }
+      }
+    },
+    "Nessuna finestra aperta da registrare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No open window to record."
+          }
+        }
+      }
+    },
+    "In modalità Finestra la camera e il pallino non entrano nel video.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Window mode the camera and the dot are not in the video."
+          }
+        }
+      }
+    },
+    "Trascina per scegliere l’area da registrare · Esc per annullare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to choose the area to record · Esc to cancel"
+          }
+        }
+      }
+    },
     "Pallino": {
       "localizations": {
         "en": {

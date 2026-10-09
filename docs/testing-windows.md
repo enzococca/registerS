@@ -15,3 +15,6 @@ Run on Windows 10 (2004+) or 11 after each installer build.
 11. Export each quality: duration matches "Durata finale", sizes decrease; Mostra nella cartella opens Explorer on the file.
 12. Comprimi from the list on an untouched recording.
 13. Close the app while recording: the file up to that point is in the list at the next start.
+14. Finestra: REC → pick a window from the previews → only that window is recorded; the hint about camera and dot is shown when they are on.
+15. Area: REC → drag a rectangle (Esc cancels) → the video shows exactly that part of the screen and is not black; the tray Stop works while the app is minimized.
+16. Linux (AppImage): `chmod +x`, start, record full screen; on Wayland the system asks which screen/window to share.

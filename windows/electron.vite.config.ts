@@ -10,11 +10,12 @@ export default defineConfig({
     plugins: [react()],
     build: {
       rollupOptions: {
-        // Three pages: the app, the floating camera window and the click dot.
+        // Four pages: the app, the floating camera window, the click dot and the area selector.
         input: {
           index: resolve('src/renderer/index.html'),
           camera: resolve('src/renderer/camera.html'),
-          dot: resolve('src/renderer/dot.html')
+          dot: resolve('src/renderer/dot.html'),
+          area: resolve('src/renderer/area.html')
         }
       }
     }

@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>RegisterS area</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; cursor: crosshair; user-select: none; font: 15px 'Segoe UI', system-ui, sans-serif; }
+      /* The selection is a hole in the dimming: its huge shadow darkens everything around it. */
+      #dim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); }
+      #sel { position: fixed; display: none; border: 2px solid #e53935; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); }
+      #hint { position: fixed; top: 32px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.75); color: #fff; padding: 8px 14px; border-radius: 8px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="dim"></div>
+    <div id="sel"></div>
+    <div id="hint"></div>
+    <script type="module" src="/area/area.ts"></script>
+  </body>
+</html>

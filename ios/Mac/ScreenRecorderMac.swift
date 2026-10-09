@@ -29,7 +29,26 @@ final class ScreenRecorderMac: NSObject, SCStreamDelegate, SCRecordingOutputDele
     private var systemStopURL: URL?
     private var eventObservers: [(NotificationCenter, NSObjectProtocol)] = []
 
-    func start(micEnabled: Bool) async throws {
+    /// What to record: the whole main display, one window (followed wherever it goes) or a part of the display.
+    enum Target {
+        case display
+        case window(SCWindow)
+        /// Display points, top-left origin.
+        case area(CGRect)
+    }
+
+    /// Windows the user can pick for `.window`: normal, titled, on screen, not ours.
+    static func pickableWindows() async throws -> [SCWindow] {
+        let content: SCShareableContent
+        do { content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true) }
+        catch { throw Failure.permissionDenied }
+        return content.windows.filter {
+            $0.windowLayer == 0 && !($0.title ?? "").isEmpty && $0.frame.width >= 120 && $0.frame.height >= 80
+                && $0.owningApplication?.bundleIdentifier != Bundle.main.bundleIdentifier
+        }
+    }
+
+    func start(micEnabled: Bool, target: Target = .display) async throws {
         let content: SCShareableContent
         do { content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true) }
         catch {
@@ -40,12 +59,24 @@ final class ScreenRecorderMac: NSObject, SCStreamDelegate, SCRecordingOutputDele
         let me = content.applications.first { $0.processID == ProcessInfo.processInfo.processIdentifier }
         let keptWindows = content.windows.filter { keptWindowNumbers.contains(Int($0.windowID)) }
         let filter: SCContentFilter
-        if let me { filter = SCContentFilter(display: display, excludingApplications: [me], exceptingWindows: keptWindows) }
+        if case .window(let window) = target { filter = SCContentFilter(desktopIndependentWindow: window) }
+        else if let me { filter = SCContentFilter(display: display, excludingApplications: [me], exceptingWindows: keptWindows) }
         else { filter = SCContentFilter(display: display, excludingWindows: []) }
 
         let cfg = SCStreamConfiguration()
         let scale = filter.pointPixelScale
-        var w = Double(display.width) * Double(scale), h = Double(display.height) * Double(scale)
+        // Size of what is recorded, in points.
+        var points = CGSize(width: display.width, height: display.height)
+        switch target {
+        case .display: break
+        case .window(let window): points = window.frame.size
+        case .area(let rect):
+            let r = rect.intersection(CGRect(origin: .zero, size: points))
+            guard r.width >= 2, r.height >= 2 else { throw Failure.noDisplay }
+            cfg.sourceRect = r
+            points = r.size
+        }
+        var w = Double(points.width) * Double(scale), h = Double(points.height) * Double(scale)
         let long = max(w, h)
         if long > 2560 { let k = 2560 / long; w *= k; h *= k }
         cfg.width = Int(w.rounded()) & ~1; cfg.height = Int(h.rounded()) & ~1

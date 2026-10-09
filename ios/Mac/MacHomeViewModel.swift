@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import Combine
+import ScreenCaptureKit
 
 @MainActor
 final class MacHomeViewModel: ObservableObject {
@@ -12,6 +13,27 @@ final class MacHomeViewModel: ObservableObject {
     @Published private(set) var isBusy = false
     @Published var micEnabled: Bool { didSet { UserDefaults.standard.set(micEnabled, forKey: "micEnabled") } }
     @Published private(set) var cameraEnabled = false
+    enum CaptureMode: String, CaseIterable, Identifiable {
+        case screen, window, area
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .screen: String(localized: "Schermo intero")
+            case .window: String(localized: "Finestra")
+            case .area: String(localized: "Area")
+            }
+        }
+    }
+    @Published var captureMode: CaptureMode { didSet { UserDefaults.standard.set(captureMode.rawValue, forKey: "captureMode") } }
+    /// Windows offered in the picker; nil = picker closed.
+    @Published var windowChoices: [WindowChoice]?
+    struct WindowChoice: Identifiable {
+        let window: SCWindow
+        var id: CGWindowID { window.windowID }
+        var title: String { window.title ?? "" }
+        var appName: String { window.owningApplication?.applicationName ?? "" }
+        var icon: NSImage? { window.owningApplication.flatMap { NSRunningApplication(processIdentifier: $0.processID)?.icon } }
+    }
     /// Yellow dot on the mouse, pulsing on clicks, while recording.
     @Published var clicksEnabled: Bool { didSet { UserDefaults.standard.set(clicksEnabled, forKey: "clicksEnabled") } }
     @Published var lastError: String?
@@ -23,6 +45,7 @@ final class MacHomeViewModel: ObservableObject {
 
     init() {
         micEnabled = UserDefaults.standard.bool(forKey: "micEnabled")
+        captureMode = CaptureMode(rawValue: UserDefaults.standard.string(forKey: "captureMode") ?? "") ?? .screen
         clicksEnabled = UserDefaults.standard.object(forKey: "clicksEnabled") as? Bool ?? true
         store.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
         store.reload()
@@ -33,7 +56,7 @@ final class MacHomeViewModel: ObservableObject {
            let secs = Double(CommandLine.arguments[i + 1]) {
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2))
-                self.start()
+                self.start(.display)
                 try? await Task.sleep(for: .seconds(secs))
                 if self.isRecording { self.stop() }
             }
@@ -41,7 +64,26 @@ final class MacHomeViewModel: ObservableObject {
         #endif
     }
 
-    func toggleRecord() { isRecording ? stop() : start() }
+    /// REC: full screen starts right away, the other two modes first ask what to record.
+    func toggleRecord() {
+        if isRecording { stop(); return }
+        guard !isBusy else { return }
+        switch captureMode {
+        case .screen: start(.display)
+        case .area:
+            Task { if let rect = await AreaSelector.pick() { start(.area(rect)) } }
+        case .window:
+            Task {
+                do { windowChoices = try await ScreenRecorderMac.pickableWindows().map(WindowChoice.init) }
+                catch { screenPermissionDenied = true }
+            }
+        }
+    }
+
+    func record(_ choice: WindowChoice) {
+        windowChoices = nil
+        start(.window(choice.window))
+    }
 
     func setMic(_ on: Bool) {
         guard on else { micEnabled = false; return }
@@ -59,17 +101,20 @@ final class MacHomeViewModel: ObservableObject {
         }
     }
 
-    private func start() {
+    private func start(_ target: ScreenRecorderMac.Target) {
         guard !isBusy else { return }
         isBusy = true
         Task {
             do {
-                if clicksEnabled {
+                // The dot is its own window: it cannot be in a single-window capture, so it would only be in the way.
+                var showClicks = clicksEnabled
+                if case .window = target { showClicks = false }
+                if showClicks {
                     clicks.show()
                     try? await Task.sleep(for: .milliseconds(200)) // let the window server list the new panel
                 }
-                recorder.keptWindowNumbers = [cameraEnabled ? camera.windowNumber : nil, clicksEnabled ? clicks.windowNumber : nil].compactMap { $0 }
-                try await recorder.start(micEnabled: micEnabled)
+                recorder.keptWindowNumbers = [cameraEnabled ? camera.windowNumber : nil, showClicks ? clicks.windowNumber : nil].compactMap { $0 }
+                try await recorder.start(micEnabled: micEnabled, target: target)
                 isRecording = true
                 elapsed = 0
                 timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect().sink { [weak self] _ in self?.elapsed += 1 }

@@ -16,3 +16,5 @@ Run on iPhone and iPad after each TestFlight build.
 12. Low storage (< 500 MB): REC shows the alert.
 13. Editor → Pallino: tap the video at two different moments → yellow dots appear (and as ticks on the timeline); Annulla removes the last one; export → dots are in the video at the right moment, also after a cut before them; a dot inside a removed part is not exported.
 14. Mac: "Evidenzia clic" ON → while recording a yellow dot follows the mouse and pulses on click, and it is in the video; it disappears when the recording stops.
+15. Mac, Finestra: REC → pick a window from the list → only that window is in the video, also after moving it or covering it with another one.
+16. Mac, Area: REC → drag a rectangle (Esc cancels, nothing starts) → only that part of the screen is in the video, at the right position; camera and click dot are in it when they are inside the rectangle.

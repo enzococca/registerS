@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatBytes, formatDuration } from '@shared/format'
-import { DEFAULT_SETTINGS, type CameraSize, type RecordingFile, type Settings } from '@shared/types'
+import { DEFAULT_SETTINGS, type AreaRect, type CameraSize, type CaptureMode, type RecordingFile, type Settings, type WindowSource } from '@shared/types'
 import ExportSheet from './ExportSheet'
 import { startRecording, type ActiveRecording } from './recording'
 import { t } from './strings'
@@ -12,6 +12,12 @@ const SIZES: [CameraSize, string][] = [
   ['large', t.sizeLarge]
 ]
 
+const MODES: [CaptureMode, string][] = [
+  ['screen', t.captureScreen],
+  ['window', t.captureWindow],
+  ['area', t.captureArea]
+]
+
 export default function Home({ onOpen, visible }: { onOpen: (f: RecordingFile) => void; visible: boolean }): React.JSX.Element {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
   const [recordings, setRecordings] = useState<RecordingFile[]>([])
@@ -20,6 +26,8 @@ export default function Home({ onOpen, visible }: { onOpen: (f: RecordingFile) =
   const [elapsed, setElapsed] = useState(0)
   const [message, setMessage] = useState<string | null>(null)
   const [compress, setCompress] = useState<RecordingFile | null>(null)
+  /** Windows offered in the picker; null = picker closed. */
+  const [windows, setWindows] = useState<WindowSource[] | null>(null)
   const active = useRef<ActiveRecording | null>(null)
 
   const reload = useCallback(() => window.api.listRecordings().then(setRecordings), [])
@@ -65,13 +73,27 @@ export default function Home({ onOpen, visible }: { onOpen: (f: RecordingFile) =
     setBusy(false)
   }, [ended])
 
+  /** REC pressed: full screen starts right away, the other two modes first ask what to record. */
   const start = async (): Promise<void> => {
+    if ((await window.api.freeBytes()) < MIN_FREE_BYTES) return setMessage(t.lowSpace)
+    if (settings.captureMode === 'window') return setWindows(await window.api.listWindows())
+    if (settings.captureMode === 'area') {
+      const area = await window.api.pickArea()
+      if (area) await begin({ area })
+      return
+    }
+    await begin({})
+  }
+
+  const begin = async (what: { windowId?: string; area?: AreaRect }): Promise<void> => {
     setBusy(true)
     try {
-      if ((await window.api.freeBytes()) < MIN_FREE_BYTES) return setMessage(t.lowSpace)
-      if (settings.clicksEnabled) await window.api.showDot()
+      await window.api.setCaptureSource(what.windowId ?? null)
+      // The dot is its own window: it cannot be in a single-window capture, so it would only be in the way.
+      if (settings.clicksEnabled && !what.windowId) await window.api.showDot()
       active.current = await startRecording({
         mic: settings.micEnabled,
+        area: what.area,
         onMicDenied: () => setMessage(t.micDenied),
         onSystemStop: () => {
           setMessage(t.stoppedBySystem)
@@ -114,6 +136,14 @@ export default function Home({ onOpen, visible }: { onOpen: (f: RecordingFile) =
           <span />
         </button>
         <p className="status">{isRecording ? `${t.recordingInProgress} ${formatDuration(elapsed)}` : t.tapToRecord}</p>
+        <div className="segmented">
+          {MODES.map(([mode, label]) => (
+            <button key={mode} className={settings.captureMode === mode ? 'sel' : ''} disabled={isRecording} onClick={() => update({ captureMode: mode })}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {settings.captureMode === 'window' && (settings.cameraEnabled || settings.clicksEnabled) && <small>{t.windowModeHint}</small>}
         <div className="chips">
           <Chip label={t.microphone} on={settings.micEnabled} disabled={isRecording} onChange={(v) => update({ micEnabled: v })} />
           <Chip label={t.frontCamera} on={settings.cameraEnabled} disabled={isRecording} onChange={(v) => void setCamera(v)} />
@@ -161,6 +191,25 @@ export default function Home({ onOpen, visible }: { onOpen: (f: RecordingFile) =
         </ul>
       )}
       {compress && <ExportSheet file={compress} kept={null} marks={[]} onClose={() => (setCompress(null), void reload())} />}
+      {windows && (
+        <div className="backdrop">
+          <div className="sheet" role="dialog" aria-modal="true">
+            <div className="sheet-head">
+              <strong>{t.pickWindow}</strong>
+              <button className="link" onClick={() => setWindows(null)}>{t.cancel}</button>
+            </div>
+            {windows.length === 0 && <small>{t.noWindows}</small>}
+            <div className="windows">
+              {windows.map((w) => (
+                <button key={w.id} onClick={() => (setWindows(null), void begin({ windowId: w.id }))}>
+                  <img src={w.thumbnail} alt="" />
+                  <span>{w.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       {message && (
         <div className="toast" role="alert">
           <span>{message}</span>

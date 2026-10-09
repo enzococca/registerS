@@ -6,7 +6,7 @@ import { Readable } from 'stream'
 import { is } from '@electron-toolkit/utils'
 import icon from '../../build/icon.png?asset'
 import { stringsFor } from '../shared/i18n'
-import { DEFAULT_SETTINGS, type CameraSize, type RecordingFile, type Settings, type SinkKind } from '../shared/types'
+import { DEFAULT_SETTINGS, type AreaRect, type CameraSize, type RecordingFile, type Settings, type SinkKind, type WindowSource } from '../shared/types'
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }
@@ -17,6 +17,10 @@ let cameraWindow: BrowserWindow | null = null
 let dotWindow: BrowserWindow | null = null
 let dotTimer: NodeJS.Timeout | null = null
 let tray: Tray | null = null
+/** Window chosen in the picker for the next recording; null = the primary screen. */
+let captureSourceId: string | null = null
+let areaWindow: BrowserWindow | null = null
+let areaDone: ((r: AreaRect | null) => void) | null = null
 const t = (): ReturnType<typeof stringsFor> => stringsFor(app.getLocale())
 
 // ---------- storage ----------
@@ -257,6 +261,44 @@ function stopClickHook(): void {
   hook = null
 }
 
+/** Full-screen see-through overlay where the user drags the rectangle to record. Resolves null on Esc. */
+function pickArea(): Promise<AreaRect | null> {
+  return new Promise((resolve) => {
+    const b = screen.getPrimaryDisplay().bounds
+    areaWindow = new BrowserWindow({
+      ...b,
+      frame: false,
+      transparent: true,
+      resizable: false,
+      movable: false,
+      fullscreenable: false,
+      skipTaskbar: true,
+      hasShadow: false,
+      enableLargerThanScreen: true,
+      webPreferences: { preload: preload(), sandbox: false }
+    })
+    areaWindow.setAlwaysOnTop(true, 'screen-saver')
+    areaWindow.setBounds(b)
+    areaDone = (r) => {
+      areaDone = null
+      areaWindow?.destroy()
+      areaWindow = null
+      // Let the overlay leave the screen before the capture starts.
+      setTimeout(() => resolve(r), 150)
+    }
+    areaWindow.on('closed', () => areaDone?.(null))
+    load(areaWindow, 'area.html')
+  })
+}
+
+async function listWindows(): Promise<WindowSource[]> {
+  const sources = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 320, height: 200 }, fetchWindowIcons: false })
+  const own = new Set(BrowserWindow.getAllWindows().map((w) => w.getMediaSourceId()))
+  return sources
+    .filter((s) => !own.has(s.id) && s.name.trim() !== '' && !s.thumbnail.isEmpty())
+    .map((s) => ({ id: s.id, name: s.name, thumbnail: s.thumbnail.toDataURL() }))
+}
+
 // ---------- recording state (tray + window) ----------
 
 function recordingStarted(): void {
@@ -327,10 +369,12 @@ app.whenReady().then(() => {
   // getDisplayMedia in the renderer gets the primary screen without a picker; on Windows also the system audio.
   session.defaultSession.setDisplayMediaRequestHandler(async (_req, callback) => {
     try {
-      const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } })
+      const wanted = captureSourceId
+      captureSourceId = null
+      const sources = await desktopCapturer.getSources({ types: wanted ? ['window'] : ['screen'], thumbnailSize: { width: 0, height: 0 } })
       const primary = String(screen.getPrimaryDisplay().id)
-      const source = sources.find((s) => s.display_id === primary) ?? sources[0]
-      if (!source) throw new Error('no screen source')
+      const source = wanted ? sources.find((s) => s.id === wanted) : (sources.find((s) => s.display_id === primary) ?? sources[0])
+      if (!source) throw new Error('no capture source')
       callback(process.platform === 'win32' ? { video: source, audio: 'loopback' } : { video: source })
     } catch (e) {
       console.error('display media', e)
@@ -378,6 +422,10 @@ app.whenReady().then(() => {
   ipcMain.handle('camera:hide', () => hideCamera())
   ipcMain.handle('dot:show', () => showDot())
   ipcMain.handle('dot:hide', () => hideDot())
+  ipcMain.handle('capture:windows', () => listWindows())
+  ipcMain.handle('capture:source', (_e, id: string | null) => void (captureSourceId = id))
+  ipcMain.handle('area:pick', () => pickArea())
+  ipcMain.on('area:result', (_e, r: AreaRect | null) => areaDone?.(r))
   ipcMain.handle('rec:started', () => recordingStarted())
   ipcMain.handle('rec:ended', () => recordingEnded())
 

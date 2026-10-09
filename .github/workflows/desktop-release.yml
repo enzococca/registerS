@@ -1,0 +1,61 @@
+name: Desktop installers
+
+on:
+  push:
+    tags: ['desktop-v*', 'win-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --win --x64
+            artifact: dist/RegisterS-Setup-*.exe
+          - os: ubuntu-latest
+            args: --linux --x64
+            artifact: dist/RegisterS-*.AppImage
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: windows
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Build installer
+        run: npm run dist -- ${{ matrix.args }}
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILE="$(ls ${{ matrix.artifact }} | head -1)"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            # Both jobs publish to the same release: whichever comes first creates it.
+            gh release create "$TAG" --title "RegisterS desktop ${TAG#*-}" \
+              --notes "Windows 10/11 (64 bit): \`RegisterS-Setup-*.exe\`. Non è firmato: al primo avvio \"PC protetto da Windows\" → Ulteriori informazioni → Esegui comunque.
+          Linux (64 bit): \`RegisterS-*.AppImage\`. Rendilo eseguibile (\`chmod +x\`) e avvialo." 2>/dev/null || true
+          else
+            TAG="dev-desktop"
+            gh release create "$TAG" --title "RegisterS desktop (build di sviluppo)" --prerelease \
+              --notes "Build automatica dal branch \`${GITHUB_REF_NAME}\`." 2>/dev/null || true
+          fi
+          gh release upload "$TAG" "$FILE" --clobber

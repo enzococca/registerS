@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { CameraSize, RecordingFile, Settings, SinkKind } from '../shared/types'
+import type { AreaRect, CameraSize, RecordingFile, Settings, SinkKind, WindowSource } from '../shared/types'
 
 const api = {
   getSettings: (): Promise<Settings> => ipcRenderer.invoke('settings:get'),
@@ -17,6 +17,11 @@ const api = {
   hideCamera: (): Promise<void> => ipcRenderer.invoke('camera:hide'),
   showDot: (): Promise<void> => ipcRenderer.invoke('dot:show'),
   hideDot: (): Promise<void> => ipcRenderer.invoke('dot:hide'),
+  listWindows: (): Promise<WindowSource[]> => ipcRenderer.invoke('capture:windows'),
+  /** Window to capture with the next getDisplayMedia; null = the primary screen. */
+  setCaptureSource: (id: string | null): Promise<void> => ipcRenderer.invoke('capture:source', id),
+  pickArea: (): Promise<AreaRect | null> => ipcRenderer.invoke('area:pick'),
+  areaResult: (r: AreaRect | null): void => ipcRenderer.send('area:result', r),
   recordingStarted: (): Promise<void> => ipcRenderer.invoke('rec:started'),
   recordingEnded: (): Promise<void> => ipcRenderer.invoke('rec:ended'),
   onStopRequest: (cb: () => void): (() => void) => {
