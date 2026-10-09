@@ -18,7 +18,7 @@ jobs:
             args: --win --x64
             artifact: dist/RegisterS-Setup-*.exe
           - os: ubuntu-latest
-            args: --linux --x64
+            args: --linux --x64 --arm64
             artifact: dist/RegisterS-*.AppImage
     runs-on: ${{ matrix.os }}
     defaults:
@@ -46,16 +46,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          FILE="$(ls ${{ matrix.artifact }} | head -1)"
+          FILES="$(ls ${{ matrix.artifact }})"
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             TAG="${GITHUB_REF_NAME}"
             # Both jobs publish to the same release: whichever comes first creates it.
             gh release create "$TAG" --title "RegisterS desktop ${TAG#*-}" \
               --notes "Windows 10/11 (64 bit): \`RegisterS-Setup-*.exe\`. Non è firmato: al primo avvio \"PC protetto da Windows\" → Ulteriori informazioni → Esegui comunque.
-          Linux (64 bit): \`RegisterS-*.AppImage\`. Rendilo eseguibile (\`chmod +x\`) e avvialo." 2>/dev/null || true
+          Linux: \`RegisterS-*-x86_64.AppImage\` (Intel/AMD) o \`RegisterS-*-arm64.AppImage\` (ARM, es. Ubuntu in Parallels su Mac Apple Silicon). Rendilo eseguibile (\`chmod +x\`) e avvialo." 2>/dev/null || true
           else
             TAG="dev-desktop"
             gh release create "$TAG" --title "RegisterS desktop (build di sviluppo)" --prerelease \
               --notes "Build automatica dal branch \`${GITHUB_REF_NAME}\`." 2>/dev/null || true
           fi
-          gh release upload "$TAG" "$FILE" --clobber
+          gh release upload "$TAG" $FILES --clobber

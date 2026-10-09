@@ -24,12 +24,12 @@ nsis:
 linux:
   target:
     - target: AppImage
-      arch: [x64]
+      arch: [x64, arm64]
   icon: build/icon.png
   category: AudioVideo
   executableName: registers
 appImage:
-  artifactName: RegisterS-${version}.${ext}
+  artifactName: RegisterS-${version}-${arch}.${ext}
 mac:
   target: [dir]
   icon: build/icon.png
