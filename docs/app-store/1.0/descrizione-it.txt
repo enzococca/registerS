@@ -1,0 +1,17 @@
+RegisterS registra lo schermo con un tasto. Niente menu complicati: un pulsante per iniziare e fermarti, due interruttori per il microfono e la camera frontale, e la lista delle tue registrazioni.
+
+REGISTRA
+• Tutto lo schermo, anche quando passi ad altre app.
+• La tua voce dal microfono, se lo accendi.
+• La tua faccia in una finestrella dalla camera frontale, se la accendi.
+• Sul Mac scegli tutto lo schermo, una sola finestra o un'area, e i clic del mouse si evidenziano.
+
+MODIFICA
+• Taglia il video togliendo anche più pezzi.
+• Comprimi per avere file più leggeri da mandare.
+
+SALVA E CONDIVIDI
+• Salva nella libreria Foto o condividi con le app che usi già.
+
+PRIVACY
+Gratuita, senza pubblicità, senza account. Le registrazioni restano sul tuo dispositivo: l'app non si collega a internet e lo sviluppatore non riceve nulla.

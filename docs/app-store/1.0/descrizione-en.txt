@@ -1,0 +1,17 @@
+RegisterS records your screen with one button. No complicated menus: one button to start and stop, two switches for the microphone and the front camera, and the list of your recordings.
+
+RECORD
+• The whole screen, even when you switch to other apps.
+• Your voice from the microphone, if you turn it on.
+• Your face in a small window from the front camera, if you turn it on.
+• On the Mac, choose the whole screen, a single window or an area; mouse clicks are highlighted.
+
+EDIT
+• Trim the video, removing even several pieces.
+• Compress it to get lighter files to send.
+
+SAVE AND SHARE
+• Save to the Photos library or share with the apps you already use.
+
+PRIVACY
+Free, no ads, no account. Recordings stay on your device: the app does not connect to the internet and the developer receives nothing.
