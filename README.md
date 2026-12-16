@@ -6,6 +6,16 @@ tagliare (rimuovendo più pezzi), comprimere, salvare in Foto/Galleria e condivi
 
 Spec: `docs/superpowers/specs/2026-09-04-registers-design.md`.
 
+**Scarica**: <https://enzococca.github.io/registerS/> (Windows, Linux, Android; iPhone, iPad e Mac
+dall'App Store, in revisione da Apple). Privacy: <https://enzococca.github.io/registerS/privacy.html>.
+
+## Sito (`sito/`)
+
+`python3 sito/genera.py` costruisce in `sito/_pubblica/` la pagina di download (italiano e inglese)
+e l'informativa privacy, con i link presi dalle Release. L'action `.github/workflows/sito.yml` la
+pubblica su GitHub Pages a ogni modifica di `sito/` e quando finiscono i workflow dei pacchetti.
+Quando l'app è approvata sull'App Store, il link va messo in `sito/genera.py` (schede `mac` e `ios`).
+
 ## iOS (`ios/`)
 
 - Progetto generato con [xcodegen](https://github.com/yonaskolb/XcodeGen): `cd ios && xcodegen generate`.

@@ -1,0 +1,45 @@
+# Il sito di RegisterS (enzococca.github.io/registerS): la pagina per scaricare i pacchetti e
+# l'informativa privacy. I link vengono dalle Release, quindi si ricostruisce anche quando
+# finiscono i workflow che pubblicano APK e installer (un rilascio fatto con GITHUB_TOKEN
+# non fa partire l'evento "release", workflow_run sì).
+name: Sito
+
+on:
+  push:
+    branches: [main]
+    paths: ["sito/**", ".github/workflows/sito.yml"]
+  workflow_run:
+    workflows: ["Android APK", "Desktop installers"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sito
+  cancel-in-progress: true
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.pubblica.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Pagine con i link delle Release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 sito/genera.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: sito/_pubblica
+      - id: pubblica
+        uses: actions/deploy-pages@v4
